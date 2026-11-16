@@ -1,0 +1,159 @@
+/* =========================================================================
+   Ruby · editorial — the gemstone story as a light, chaptered page.
+   Every chapter is a tall section with a sticky stage; src/editorial/main.js
+   writes each element's progress into CSS variables (--t, --o …) and the
+   page colour (--bg / --ink) as you scroll. Transforms and opacity only.
+   ========================================================================= */
+
+:root {
+  --bg: #f6f0ea;
+  --ink: #2a1216;
+  --ruby: #b0122d;
+  --gold: #a88a52;
+  --display: "Richmond Display", "Cormorant Garamond", Georgia, serif;
+  --ui: "Avenir Next", "Avenir LT Std", "Helvetica Neue", Arial, sans-serif;
+  --script: "Exmouth", "Richmond Display", cursive;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { max-width: 100%; }
+a { color: inherit; }
+
+/* ---------------------------------------------------------------- chrome */
+.ed-head { position: fixed; inset: 0 0 auto 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 22px clamp(16px, 3vw, 40px); pointer-events: none; color: var(--ink); }
+.ed-head > * { pointer-events: auto; }
+.ed-logo { width: 104px; height: 26px; background: currentColor; display: block;
+  -webkit-mask: url(../assets/ruby/qween-logo.svg) left center / contain no-repeat; mask: url(../assets/ruby/qween-logo.svg) left center / contain no-repeat; }
+.ed-chapter { display: grid; justify-items: center; gap: 3px; font-size: 10.5px; letter-spacing: 2.4px; text-transform: uppercase; text-align: center; }
+.ed-chapter .t { font-family: var(--display); font-size: 15px; letter-spacing: 1.6px; text-transform: none; }
+.ed-all { justify-self: end; font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; text-decoration: none; opacity: 0.75; }
+.ed-all:hover { opacity: 1; }
+/* the red thread: the story's colour rising along the left edge as you read */
+.ed-thread { position: fixed; left: clamp(10px, 1.6vw, 22px); top: 18vh; bottom: 18vh; width: 1px; background: color-mix(in srgb, var(--ink) 16%, transparent); z-index: 20; }
+.ed-thread i { position: absolute; left: -0.5px; right: -0.5px; top: 0; height: calc(var(--story, 0) * 100%); background: var(--ruby); }
+.ed-cue { position: fixed; left: clamp(16px, 3vw, 40px); bottom: 22px; z-index: 20; display: flex; align-items: center; gap: 10px;
+  font-size: 10.5px; letter-spacing: 2.4px; text-transform: uppercase; opacity: calc(1 - var(--cue-off, 0)); transition: opacity 0.6s; }
+.ed-cue .gem { width: 7px; height: 9px; border-radius: 50%; background: var(--ruby); animation: cue 2.4s ease-in-out infinite; }
+@keyframes cue { 50% { transform: translateY(5px); } }
+
+/* ---------------------------------------------------------------- chapters */
+.ch { position: relative; height: calc(var(--len) * 1vh); }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.stage > * { position: absolute; }
+.dark .stage { color: var(--ink); }   /* (blends with the page as a chapter hands over) */
+
+.kicker { margin: 0; font-size: 11px; letter-spacing: 2.6px; text-transform: uppercase; opacity: 0.7; }
+.title { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.04; letter-spacing: 0.01em; text-wrap: balance; }
+.sub { margin: 0; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.6; letter-spacing: 0.3px; max-width: 34ch; opacity: 0.82; }
+.line { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(30px, 3.4vw, 52px); line-height: 1.15; }
+.script { font-family: var(--script); font-size: 1.45em; line-height: 0.8; padding: 0 0.08em; }
+.red { color: var(--ruby); }
+.gem { display: block; height: auto; will-change: transform, opacity; user-select: none; pointer-events: none; }
+
+/* every animated element reads --t (0 → 1: in) and --o (0 → 1: out) */
+.rise { opacity: calc(var(--t, 0) * (1 - var(--o, 0))); transform: translate3d(0, calc((1 - var(--t, 0)) * 26px - var(--o, 0) * 18px), 0); }
+
+/* prologue */
+[data-ch="prologue"] .k-intro { left: 0; right: 0; top: 24vh; text-align: center; }
+.ruby-word { left: 0; right: 0; top: 30vh; margin: 0; text-align: center; font-family: var(--display); font-weight: 300; font-size: clamp(110px, 22vw, 330px); line-height: 0.9; letter-spacing: 0.04em; color: var(--ruby); }
+[data-ch="prologue"] .sub-intro { left: 0; right: 0; margin: 0 auto; top: calc(30vh + clamp(110px, 22vw, 330px) * 0.95); text-align: center; max-width: 40ch; }
+.fall-gem { left: 50%; top: 0; width: clamp(120px, 13vw, 200px); margin-left: calc(clamp(120px, 13vw, 200px) / -2); }
+
+/* I · origin */
+.word-behind { left: 0; right: 0; top: 42vh; text-align: center; font-family: var(--display); font-weight: 300; font-size: clamp(64px, 12vw, 190px); letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 10%, transparent); line-height: 1; }
+.land-ruby, .corundum { left: 50%; top: 0; }
+.land-ruby { width: clamp(110px, 11vw, 170px); margin-left: calc(clamp(110px, 11vw, 170px) / -2); }
+.corundum { width: clamp(150px, 15vw, 230px); margin-left: calc(clamp(150px, 15vw, 230px) / -2); }
+.lead { display: grid; gap: 10px; }
+.lead-origin { left: clamp(24px, 8vw, 140px); top: 14vh; }
+.facts { right: clamp(24px, 8vw, 140px); bottom: 16vh; margin: 0; display: grid; gap: 16px; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: 10.5px; letter-spacing: 2.4px; text-transform: uppercase; opacity: 0.55; }
+.facts dd { margin: 0; font-family: var(--display); font-size: 21px; }
+
+/* II · birth */
+.glow { left: 50%; top: 52%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 30, 50, 0.35), rgba(200, 30, 50, 0) 65%); opacity: var(--heat, 0); }
+.stone-stack { left: 50%; top: 52%; width: clamp(170px, 17vw, 260px); transform: translate(-50%, -50%); }
+.stone-stack .gem { width: 100%; }
+.stone-stack .s-red { position: absolute; inset: 0; opacity: var(--red, 0); }
+.birth-beat, .beat { margin: 0; }
+[data-ch="birth"] .beat { left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 300; font-size: clamp(26px, 2.8vw, 42px); }
+[data-ch="birth"] .b1, [data-ch="birth"] .b2 { top: 15vh; }
+[data-ch="birth"] .formed { top: 11vh; display: grid; justify-items: center; gap: 12px; }
+[data-ch="birth"] .formed .line { font-size: clamp(34px, 3.8vw, 58px); }
+.meter { right: clamp(24px, 8vw, 140px); bottom: 16vh; display: grid; gap: 8px; width: 160px; font-size: 10.5px; letter-spacing: 2.4px; text-transform: uppercase; }
+.meter i { height: 1px; background: color-mix(in srgb, var(--ink) 18%, transparent); position: relative; }
+.meter i::after { content: ""; position: absolute; inset: -0.5px auto -0.5px 0; width: calc(var(--red, 0) * 100%); background: var(--ruby); }
+
+/* III · character */
+.lead-char { left: clamp(24px, 8vw, 140px); top: 18vh; }
+.specimen { left: 50%; top: 50%; width: clamp(200px, 22vw, 330px); margin: calc(clamp(200px, 22vw, 330px) * -0.64) 0 0 calc(clamp(200px, 22vw, 330px) / -2); }
+.callouts { right: clamp(24px, 8vw, 140px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 30px; max-width: 280px; }
+.callouts li { display: grid; gap: 4px; padding-left: 18px; border-left: 1px solid var(--ruby); }
+.callouts b { font-weight: 500; font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase; }
+.callouts span { font-family: var(--display); font-size: 19px; line-height: 1.35; }
+
+/* IV · origins */
+.lead-map { left: clamp(24px, 8vw, 140px); top: 16vh; }
+.map-wrap { left: 45%; top: 61%; width: min(58vw, 102vh); aspect-ratio: 1254 / 706; transform: translate(-50%, -50%); }
+.map-wrap .map { width: 100%; display: block; opacity: var(--map, 0); transform: scale(calc(0.94 + 0.06 * var(--map, 0))); }
+.pins { position: absolute; inset: 0; }
+.pin { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e0233f; border: 1.5px solid #f3e4c8;
+  box-shadow: 0 0 0 0 rgba(224, 35, 63, 0.5), 0 0 12px rgba(224, 35, 63, 0.7); opacity: var(--t, 0); transform: scale(calc(0.4 + 0.6 * var(--t, 0))); }
+.pin.on { animation: pin 2.6s ease-out infinite; }
+@keyframes pin { 70% { box-shadow: 0 0 0 12px rgba(224, 35, 63, 0), 0 0 12px rgba(224, 35, 63, 0.7); } }
+.places { right: clamp(24px, 5vw, 80px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; width: 250px; }
+.places li { display: grid; grid-template-columns: 44px 1fr; gap: 2px 14px; align-items: center; opacity: calc(0.15 + 0.85 * var(--t, 0)); transform: translateX(calc((1 - var(--t, 0)) * 12px)); }
+.places img { grid-row: span 2; width: 44px; height: 40px; object-fit: contain; }
+.places b { font-weight: 500; font-size: 11px; letter-spacing: 2.2px; }
+.places span { font-size: 12.5px; line-height: 1.4; opacity: 0.75; }
+
+/* V · transformation */
+.spot { inset: 0; background: radial-gradient(ellipse 42% 62% at 50% 38%, rgba(232, 205, 160, 0.16), rgba(232, 205, 160, 0) 70%); }
+.seal { left: 50%; top: 52%; width: clamp(240px, 27vw, 400px); transform: translate(-50%, -50%) rotate(calc(16deg + var(--spin, 0) * 1deg)) scale(calc(0.9 + 0.1 * var(--seal, 0))); opacity: calc(var(--seal, 0) * 0.85); }
+.cut { left: 50%; top: 52%; width: clamp(170px, 17vw, 260px); aspect-ratio: 0.8; transform: translate(-50%, -50%); }
+.cut .gem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cut .rough { width: 92%; opacity: calc(1 - var(--crack, 0)); filter: brightness(calc(1 + var(--glow, 0) * 0.8)) blur(calc(var(--crack, 0) * 6px)); }
+.cut .shards { width: 150%; opacity: calc(var(--burst, 0) * (1 - var(--burst-out, 0))); transform: translate(-50%, -50%) scale(calc(0.7 + var(--burst, 0) * 0.7)) rotate(calc(var(--burst, 0) * 18deg)); }
+.cut .polished { width: 110%; opacity: var(--polish, 0); transform: translate(-50%, -50%) scale(calc(0.82 + 0.18 * var(--polish, 0))); filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45)); }
+.cut .flash { position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 235, 225, 0.85), rgba(255, 120, 130, 0.25) 25%, rgba(255, 120, 130, 0) 60%); opacity: var(--flash, 0); mix-blend-mode: screen; }
+[data-ch="transformation"] .beat { left: clamp(24px, 8vw, 140px); top: 20vh; }
+.standard { display: grid; gap: 12px; }
+.std-row { margin: 0; display: flex; align-items: center; gap: 14px; font-family: var(--display); font-weight: 300; font-size: clamp(30px, 3.4vw, 52px); letter-spacing: 0.08em; text-transform: uppercase; }
+.std-logo { display: inline-block; width: 4.1em; height: 1em; background: currentColor; -webkit-mask: url(../assets/ruby/qween-logo.svg) center / contain no-repeat; mask: url(../assets/ruby/qween-logo.svg) center / contain no-repeat; }
+.pct { display: grid; gap: 6px; }
+.pct .num { margin: 0; font-family: var(--display); font-style: italic; line-height: 0.9; font-size: clamp(120px, 14vw, 210px); display: flex; align-items: flex-start; font-variant-numeric: tabular-nums; }
+.pct .p { font-size: 0.42em; margin: 0.35em 0 0 0.08em; }
+.refined { display: grid; gap: 12px; }
+
+/* VI · heritage */
+.lead-shop { left: 0; right: 0; top: 13vh; justify-items: center; text-align: center; }
+.lead-shop .sub { margin: 0 auto; }
+.cards { left: 50%; top: 52%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); width: min(86vw, 940px); }
+.card { display: grid; gap: 10px; text-decoration: none; opacity: var(--t, 0); transform: translateY(calc((1 - var(--t, 0)) * 22px)); }
+.card .ph { aspect-ratio: 4 / 5; background: #fff; overflow: hidden; border-radius: 2px; box-shadow: 0 14px 34px rgba(60, 20, 20, 0.1); }
+.card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.2, 1); }
+.card:hover img { transform: scale(1.05); }
+.card b { font-weight: 500; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+.card span { font-size: 12.5px; text-align: center; opacity: 0.7; margin-top: -6px; }
+.end { left: 0; right: 0; bottom: 9vh; display: grid; justify-items: center; gap: 18px; }
+.cta { display: inline-flex; gap: 10px; align-items: center; padding: 13px 28px; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase; }
+.cta:hover { background: var(--ink); color: var(--bg); }
+.coda { margin: 0; font-family: var(--display); font-style: italic; font-size: 17px; opacity: 0.8; }
+a:focus-visible { outline: 1px solid var(--ruby); outline-offset: 4px; }
+
+/* ---------------------------------------------------------------- narrow screens */
+@media (max-width: 760px) {
+  .facts, .meter { display: none; }
+  .callouts { left: 24px; right: 24px; top: auto; bottom: 8vh; transform: none; max-width: none; gap: 14px; }
+  .specimen { top: 40%; }
+  .places { left: 24px; right: 24px; top: auto; bottom: 6vh; transform: none; width: auto; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .map-wrap { top: 44%; width: 92vw; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 88vw; top: 54%; }
+  .ed-chapter { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pin.on, .ed-cue .gem { animation: none; } }

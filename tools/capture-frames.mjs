@@ -54,5 +54,6 @@ for (const [n, shot] of shots.entries()) {
   console.log(name, ok ? "" : "(not fully loaded)");
 }
 ws.close(); chrome.kill("SIGKILL");
-rmSync(prof, { recursive: true, force: true });
+await sleep(800);
+try { rmSync(prof, { recursive: true, force: true }); } catch (_) {}
 process.exit(0);

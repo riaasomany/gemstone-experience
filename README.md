@@ -401,6 +401,19 @@ Hand tracking runs at 24 Hz on a 480×360 stream with the GPU delegate.
 Measured on an Apple M4 Pro at a 1080p buffer (CPU + GPU, synchronised):
 `low` ≈ 2–5 ms, `medium` ≈ 5–7 ms, `high` ≈ 7–8 ms per frame.
 
+## Editorial version — `editorial.html`
+
+The same ruby story as a light, editorial, chaptered page (no WebGL; DOM +
+Lenis, transforms and opacity only — cool on a laptop): Prologue (the ruby
+falls) → I Origin (it lands and becomes clear corundum) → II Birth (the
+crystal turns red evenly) → III Character → IV Origins (map, pins, regions) →
+V Transformation (rough → shards → polished, the Qween Standard seal, 100 → 4 %,
+refined) → VI Heritage (Qween pieces + the ruby listing). The page colour
+shifts chapter by chapter and a red thread on the left fills as you read.
+Content comes from `src/journey/story.js` (copy, places, products).
+Files: `editorial.html`, `css/editorial.css`, `src/editorial/main.js`.
+Open on a chapter: `editorial.html?ch=origins@0.5`.
+
 ## Repository notes
 
 - **Not in the repo (by design):** the source masters only the asset-prep
