@@ -1,0 +1,204 @@
+/* =========================================================================
+   Ruby journey — editorial typography in Figma design px.
+   .jr-frame is the 1440 × 1024 storyboard frame, scaled to fit the screen;
+   every position below is copied from the Figma file.
+   ========================================================================= */
+
+:root {
+  /* Figma sets Avenir Next; macOS ships it, elsewhere the bundled Avenir LT Std stands in */
+  --jr-ui: "Avenir Next", "Avenir LT Std", "Avenir", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --jr-display: var(--display, "Richmond Display", "Cormorant Garamond", Georgia, serif);
+  --jr-script: var(--script, "Exmouth", cursive);
+}
+
+/* the journey owns the page: native (Lenis-smoothed) scroll, a real cursor */
+html.journeying { overflow-y: auto; overflow-x: hidden; height: auto; scrollbar-width: none; cursor: default; }
+html.journeying::-webkit-scrollbar { display: none; }
+html.journeying body { height: auto; overflow: visible; cursor: default; }
+html.journeying #stage { position: fixed; }
+html.journeying #ui > *:not(.hand-cursor) { display: none !important; }
+#journey-space { display: none; width: 1px; }
+html.journeying #journey-space { display: block; }
+
+#journey { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; display: none; color: #fff; }
+html.journeying #journey { display: block; }
+.jr-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; }
+/* no will-change: a promoted layer is rasterised once and then resampled,
+   which is what made small type look soft; let the text render natively */
+.jr-frame > * { position: absolute; }
+#journey { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.jr-floor { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.6)); opacity: 0; }
+
+/* ---------------------------------------------------------------- hero */
+.jr-hero { left: 720px; top: 160px; width: 600px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #5e2605; font-family: var(--jr-display); font-weight: 300; line-height: 1; }
+.jr-hero-lead { font-size: 40px; letter-spacing: 4px; white-space: nowrap; }
+.jr-hero-word { font-size: 72px; letter-spacing: 4.32px; white-space: nowrap; }
+.jr-sub { font-family: var(--jr-ui); font-style: italic; font-size: 20px; letter-spacing: 1.2px; line-height: 1.5; white-space: nowrap; }
+
+/* RUBY — Figma "Ruby selected": the title block centred at 50 % − 20 px */
+.jr-ruby { left: 720px; top: 461px; width: 800px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #fff; }
+.jr-ruby-word { font-family: var(--jr-display); font-weight: 300; font-size: 72px; letter-spacing: 4.32px; line-height: 1; white-space: nowrap; }
+.jr-ruby-sub { position: relative; font-family: var(--jr-ui); font-size: 20px; letter-spacing: 1.2px; line-height: 1.5; white-space: nowrap; }
+.jr-ruby-sub i { font-style: italic; }
+.jr-ruby-sub .ch { display: inline-block; opacity: 0; }
+.jr-caret { position: absolute; top: 15%; width: 1.5px; height: 70%; background: rgba(255,255,255,0.9); opacity: 0; margin-left: 2px; }
+
+.jr-foot { left: 720px; top: 955px; font-family: var(--jr-ui); font-size: 14px; letter-spacing: 2.24px; text-transform: uppercase; line-height: 1.5; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- corundum */
+.jr-cor { left: 720px; top: 210px; height: 80px; display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+.jr-it24 { font-family: var(--jr-ui); font-style: italic; font-size: 24px; line-height: 1.5; }
+.jr-script { font-family: var(--jr-script); font-weight: 400; line-height: 1; }
+.jr-red { color: #cc2521; font-size: 64px; padding: 0 0.12em; }
+/* CORUNDUM itself is drawn in the 3D scene (src/journey/SceneTitle.js) */
+
+/* ---------------------------------------------------------------- formation */
+.jr-caption { left: 720px; top: 238px; font-family: var(--jr-ui); font-style: italic; font-size: 20px; letter-spacing: 1.2px; line-height: 1.5; white-space: nowrap; }
+.jr-caption .ch { display: inline-block; }
+.jr-line251 { top: 251px; }
+.jr-formed { left: 720px; top: 130px; height: 121px; display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.jr-white { color: #fff; font-size: 96px; padding: 0 0.1em; }
+.jr-display40 { font-family: var(--jr-display); font-weight: 300; font-size: 40px; line-height: 1; }
+
+/* ---------------------------------------------------------------- character */
+.jr-char { left: 720px; top: 80px; display: flex; flex-direction: column; align-items: center; font-family: var(--jr-display); font-weight: 300; line-height: 1; white-space: nowrap; }
+.jr-char-lead { font-size: 24px; }
+.jr-char-word { font-size: 72px; letter-spacing: 4.32px; margin-top: 12px; }
+.jr-box svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.jr-box rect { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.jr-callout { width: 420px; display: flex; flex-direction: column; gap: 4px; font-family: var(--jr-ui); line-height: 1.5; white-space: nowrap; }
+.jr-callout.jr-right { align-items: flex-end; text-align: right; }
+.jr-callout.jr-left { align-items: flex-start; }
+.jr-callout .h { font-weight: 500; font-size: 20px; letter-spacing: 2px; }
+.jr-callout .l { font-size: 16px; }
+
+/* ---------------------------------------------------------------- origins */
+.jr-or-title { left: 77px; top: 80px; display: flex; flex-direction: column; gap: 4px; color: #f9f9f9; white-space: nowrap; }
+.jr-or-title .t { font-family: var(--jr-display); font-weight: 300; font-size: 40px; letter-spacing: 4px; line-height: 1; }
+.jr-or-title .l { font-family: var(--jr-ui); font-size: 20px; letter-spacing: 1.2px; line-height: 1.5; }
+.jr-places { left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 720px 512px; }
+.jr-places > * { position: absolute; }
+.jr-map-trace { position: absolute; left: 93px; top: 159px; width: 1254px; height: 706px; overflow: visible;
+  filter: drop-shadow(0 0 3px rgba(255, 205, 150, 0.55)); --t: 0; }
+.jr-map-trace path { fill: none; stroke: #f1e3c6; stroke-width: 1.15px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--t) - var(--d)) * var(--s), 1)); }
+.jr-route, .jr-route-glow {
+  --p: 0%;
+  -webkit-mask-image: linear-gradient(var(--dir), #000 calc(var(--p) - 25%), transparent var(--p));
+  mask-image: linear-gradient(var(--dir), #000 calc(var(--p) - 25%), transparent var(--p));
+}
+.jr-or-stone { object-fit: contain; transform-origin: 50% 60%; filter: drop-shadow(0 0 14px rgba(250, 10, 66, 0.35)); }
+.jr-or-stone.is-screen { mix-blend-mode: screen; filter: none; }
+.jr-place { display: flex; flex-direction: column; gap: 4px; white-space: nowrap; }
+.jr-place.jr-center { align-items: center; text-align: center; }
+.jr-place.jr-left { align-items: flex-start; text-align: left; }
+.jr-place .n { font-family: var(--jr-display); font-weight: 300; font-size: 24px; letter-spacing: 0.96px; line-height: 1; }
+.jr-place .l { font-family: var(--jr-ui); font-size: 14px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- standard */
+/* 1.3× the Figma size (40 → 52 px, as THE RUBY, REFINED) */
+.jr-std { left: 720px; top: 216px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f9f9f9; white-space: nowrap; }
+.jr-std .row { display: flex; align-items: center; gap: 15.6px; font-family: var(--jr-display); font-weight: 300; font-size: 52px; letter-spacing: 5.2px; line-height: 1; }
+.jr-std .row img { width: 169px; height: 45.5px; display: block; }
+.jr-std .l { font-family: var(--jr-ui); font-size: 24px; letter-spacing: 1.44px; line-height: 1.5; }
+.jr-pct { left: 288px; top: 184px; width: 358px; display: flex; flex-direction: column; align-items: flex-start; color: #f9f9f9; }
+/* Figma 51812:1847: the block left-aligned at 288 / 184; "4 %" in a 189 × 200 box above the two lines, −8 px */
+.jr-pct .num { position: relative; width: 189px; height: 200px; margin-bottom: -8px; font-family: var(--jr-display); font-style: italic; font-weight: 400; line-height: 1; color: #fff; }
+.jr-pct .n { position: absolute; right: 88px; top: 0; font-size: 200px; letter-spacing: 12px; white-space: nowrap; text-align: right; }   /* right edge where "4" ends, so 100 → 4 grows leftwards */
+.jr-pct .p { position: absolute; left: calc(50% + 56.5px); top: 80px; transform: translateX(-50%); font-size: 100px; letter-spacing: 6px; }
+.jr-pct .l { font-family: var(--jr-ui); font-size: 24px; letter-spacing: 1.44px; line-height: 1.5; text-align: left; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- refined */
+.jr-refined { left: 433px; top: 315px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #f9f9f9; white-space: nowrap; }
+.jr-refined .t { font-family: var(--jr-display); font-weight: 300; font-size: 52px; letter-spacing: 5.2px; line-height: 1; }
+.jr-refined .l { font-family: var(--jr-ui); font-size: 20px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- ruby in jewellery */
+/* the header + cards and the ruby as one composition, centred on the frame; the ruby level with the cards */
+.jr-shop { left: 522px; top: 271px; width: 780px; display: flex; flex-direction: column; align-items: center; color: #f9f9f9; pointer-events: none; }
+.jr-shop .t { font-family: var(--jr-display); font-weight: 300; font-size: 40px; letter-spacing: 4px; line-height: 1; white-space: nowrap; }
+.jr-shop .l { font-family: var(--jr-ui); font-size: 18px; line-height: 1.5; margin-top: 12px; opacity: 0.85; white-space: nowrap; }
+.jr-shop .cards { display: flex; gap: 20px; margin-top: 38px; }
+.jr-shop .card { width: 170px; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; cursor: pointer; }
+.jr-shop .ph { width: 170px; height: 212px; background: #fcf9f8; border-radius: 2px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.2, 1), box-shadow 0.6s ease; }
+.jr-shop .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.2, 1); }
+.jr-shop .card:hover .ph { transform: translateY(-6px); box-shadow: 0 26px 50px rgba(0, 0, 0, 0.55); }
+.jr-shop .card:hover .ph img { transform: scale(1.05); }
+.jr-shop .n { margin-top: 14px; font-family: var(--jr-ui); font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; text-align: center; line-height: 1.4; }
+.jr-shop .p { margin-top: 4px; font-family: var(--jr-ui); font-size: 12px; letter-spacing: 0.6px; opacity: 0.65; }
+.jr-shop .cta { margin-top: 40px; display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px;
+  font-family: var(--jr-ui); font-size: 12px; letter-spacing: 2.2px; text-transform: uppercase; color: #fff; text-decoration: none; cursor: pointer;
+  transition: background 0.35s ease, border-color 0.35s ease; }
+.jr-shop .cta:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; }
+.jr-shop .arr { font-size: 14px; letter-spacing: 0; }
+.jr-shop a:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.8); outline-offset: 4px; }
+
+/* ---------------------------------------------------------------- note */
+.jr-note { position: absolute; transform: translate(-50%, 10px); font-family: var(--jr-ui); font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase; color: rgba(255,255,255,0.9); opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease; white-space: nowrap; text-shadow: 0 0 2px rgba(0,0,0,0.35), 0 1px 14px rgba(20,8,4,0.7); }
+.jr-note.is-on { opacity: 1; transform: translate(-50%, 18px); }
+
+/* ---------------------------------------------------------------- mode tabs */
+/* Manual · Automatic · Gestures — minimal, bottom right */
+.jr-modes { position: absolute; right: 28px; bottom: 24px; display: flex; align-items: center; gap: 2px; pointer-events: auto;
+  padding: 4px; border-radius: 999px; background: rgba(10, 4, 4, 0.28); border: 1px solid rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-family: var(--jr-ui); }
+.jr-modes button { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+  font: inherit; font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255, 255, 255, 0.55);
+  transition: color 0.3s ease, background 0.3s ease; }
+.jr-modes button:hover { color: rgba(255, 255, 255, 0.9); }
+.jr-modes button.is-on { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.jr-modes button:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: 1px; }
+.jr-mode-hint { position: absolute; right: 8px; bottom: calc(100% + 10px); white-space: nowrap; font-size: 11px; letter-spacing: 0.6px;
+  color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); opacity: 0; transform: translateY(4px);
+  transition: opacity 0.5s ease, transform 0.5s ease; pointer-events: none; }
+.jr-modes.show-hint .jr-mode-hint { opacity: 1; transform: none; }
+@media (max-width: 600px) { .jr-modes { right: 12px; bottom: 12px; } .jr-modes button { padding: 6px 9px; letter-spacing: 1px; } }
+
+/* ---------------------------------------------------------------- find my birthstone (hero) */
+/* a glass pill above the footer; it opens into a row of the twelve months */
+.jr-birth { left: 720px; top: 872px; width: 0; height: 0; pointer-events: none; color: #5e2605; font-family: var(--jr-ui); }
+.jr-birth button { appearance: none; font: inherit; color: inherit; cursor: pointer; }
+.jr-birth-pill { position: absolute; left: 0; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  padding: 11px 22px 11px 18px; border-radius: 999px; border: 1px solid rgba(94, 38, 5, 0.28);
+  background: rgba(255, 246, 236, 0.42); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 8px 28px rgba(60, 20, 4, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  font-size: 13px; letter-spacing: 2.6px; text-transform: uppercase; transition: opacity 0.45s ease, transform 0.45s ease, background 0.3s ease; }
+.jr-birth-pill:hover { background: rgba(255, 246, 236, 0.62); }
+.jr-birth-pill .gem { width: 7px; height: 7px; transform: rotate(45deg); background: #5e2605; opacity: 0.85; }   /* a small diamond in the title's brown */
+.jr-birth-panel { position: absolute; left: 0; top: -104px; width: 1040px; transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+  padding: 18px 22px 16px; border-radius: 22px; border: 1px solid rgba(94, 38, 5, 0.22);
+  background: rgba(255, 246, 236, 0.5); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: 0 18px 50px rgba(60, 20, 4, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.jr-birth.is-open .jr-birth-panel { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.jr-birth.is-open .jr-birth-pill { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+.jr-birth-panel .head { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 14px;
+  font-family: var(--jr-display); font-weight: 300; font-size: 26px; letter-spacing: 2.6px; text-transform: uppercase; }
+.jr-birth-panel .x { position: absolute; right: -4px; top: -6px; width: 32px; height: 32px; border: 0; background: none; font-size: 24px; line-height: 1; opacity: 0.6; }
+.jr-birth-panel .x:hover { opacity: 1; }
+.jr-birth-panel .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.jr-birth-panel .months button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0 10px; border-radius: 14px;
+  border: 1px solid rgba(94, 38, 5, 0.14); background: rgba(255, 255, 255, 0.22); transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease; }
+.jr-birth-panel .months button:hover { background: rgba(255, 255, 255, 0.5); transform: translateY(-2px); }
+.jr-birth-panel .months button.is-on { background: #5e2605; color: #fff6ec; border-color: #5e2605; }
+.jr-birth-panel .months b { font-weight: 500; font-size: 14px; letter-spacing: 2.2px; text-transform: uppercase; }
+.jr-birth-panel .months i { font-style: italic; font-size: 11.5px; letter-spacing: 0.4px; opacity: 0.75; white-space: nowrap; }
+.jr-birth-panel .result { min-height: 24px; margin-top: 12px; text-align: center; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; opacity: 0; }
+.jr-birth-panel .result.is-in { animation: jr-birth-in 0.6s ease forwards; }
+.jr-birth-panel .result b { font-weight: 500; }
+.jr-birth-panel .result i { text-transform: none; letter-spacing: 0.6px; font-size: 15px; }
+.jr-birth-panel .result .dot, .jr-birth-panel .result .dash { margin: 0 10px; opacity: 0.6; }
+@keyframes jr-birth-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- map pins (ours) */
+/* a ruby set in a cream rim, a soft glow and a slow pulse — drawn over the
+   spot where the Figma map had its pin (painted out: tools/clean-map-pins.py) */
+.jr-pin { width: 0; height: 0; opacity: 0; --k: 0.4; z-index: 2; }
+.jr-pin > i { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%) scale(var(--k)); }
+.jr-pin .halo { width: 28.5px; height: 28.5px; background: radial-gradient(circle, rgba(255, 46, 78, 0.42) 0%, rgba(255, 46, 78, 0.16) 38%, rgba(255, 46, 78, 0) 70%); }
+.jr-pin .pulse { width: 17.25px; height: 17.25px; border: 1px solid rgba(255, 120, 140, 0.7); animation: jr-pin-pulse 2.8s ease-out infinite; animation-delay: var(--delay, 0s); animation-play-state: var(--play, paused); }
+.jr-pin .core { width: 17.25px; height: 17.25px; box-sizing: border-box; border: 1.25px solid #f1e3c6; overflow: hidden;
+  background: #6d0418 url(../assets/ruby/gem-ruby.webp) 50% 50% / 150% auto no-repeat;      /* a faceted ruby, set in a cream rim */
+  box-shadow: 0 0 0 0.5px rgba(80, 10, 20, 0.45), 0 0 7px rgba(255, 50, 80, 0.55), inset 0 0 2px rgba(40, 0, 8, 0.5); }
+@keyframes jr-pin-pulse { 0% { transform: translate(-50%, -50%) scale(calc(var(--k) * 1)); opacity: 0.8; } 100% { transform: translate(-50%, -50%) scale(calc(var(--k) * 1.9)); opacity: 0; } }

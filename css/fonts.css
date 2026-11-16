@@ -1,0 +1,36 @@
+/* Brand typefaces (from the Figma screens). Source files: ~/Downloads/Fonts.
+   Weights/styles are read from the fonts themselves — several of the
+   downloaded filenames were mislabelled (e.g. Display-Regular is italic). */
+
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-ultralight.woff2") format("woff2"); font-weight: 150; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-semibold-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Display"; src: url("../assets/fonts/richmond-display-ultrablack.woff2") format("woff2"); font-weight: 950; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Text"; src: url("../assets/fonts/richmond-text-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Text"; src: url("../assets/fonts/richmond-text-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Richmond Text"; src: url("../assets/fonts/richmond-text-medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Text"; src: url("../assets/fonts/richmond-text-semibold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Richmond Text"; src: url("../assets/fonts/richmond-text-black-italic.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Exmouth"; src: url("../assets/fonts/exmouth.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-light-oblique.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-book.woff2") format("woff2"); font-weight: 350; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-book-oblique.woff2") format("woff2"); font-weight: 350; font-style: italic; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-roman.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-oblique.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-medium-oblique.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-heavy.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-heavy-oblique.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Avenir LT Std"; src: url("../assets/fonts/avenir-black-oblique.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+
+:root {
+  --display: "Richmond Display", "Cormorant Garamond", Georgia, serif;
+  --text: "Richmond Text", "Cormorant Garamond", Georgia, serif;
+  --script: "Exmouth", "Richmond Display", cursive;
+  --ui: "Avenir LT Std", "Avenir Next", "Avenir", "Inter", "Helvetica Neue", Arial, sans-serif;
+}

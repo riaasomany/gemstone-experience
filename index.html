@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Every Gemstone Has a Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/journey.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.17/dist/lenis.mjs",
+        "@theatre/core": "https://cdn.jsdelivr.net/npm/@theatre/core@0.7.2/+esm",
+        "@theatre/studio": "https://cdn.jsdelivr.net/npm/@theatre/studio@0.7.2/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="ui" aria-live="polite"></div>
+
+  <!-- opening veil: a single hairline of light while the stones are prepared -->
+  <div id="opening">
+    <div class="opening-mark">Every gemstone has a story</div>
+    <div class="opening-line"><span id="opening-progress"></span></div>
+  </div>
+
+  <video id="webcam" autoplay playsinline muted></video>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

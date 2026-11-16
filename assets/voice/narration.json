@@ -1,0 +1,21 @@
+{
+  "_notes": "Voice-over script. Keys map to moments in src/main.js. Clips are expected at assets/voice/<key>.mp3; missing clips fall back to the browser's speech voice. Keep lines short — one idea, spoken slowly, with room for silence.",
+  "welcome": "Every gemstone has a story. Wave your hand to browse, and point to choose one.",
+  "amethyst.intro": "Amethyst. The stone of February. Violet quartz, grown slowly in the dark, for clarity and calm.",
+  "emerald.intro": "Emerald. The stone of May. Green beryl, coloured by a trace of chromium, for renewal and wisdom.",
+  "ruby.intro": "Ruby. The stone of July. Red corundum, among the rarest of all coloured stones, for passion and courage.",
+  "explore": "Pinch, or close your hand, to turn the stone. Bring both hands closer to look inside. Hold a still fist to reveal its story.",
+  "story.raw": "This is how it was found. Unpolished. Exactly as the earth made it.",
+  "story.structure": "Within, a lattice. Atoms arranged in perfect repetition, over millions of years.",
+  "story.polished": "And this is what a cutter sees inside it. Light, waiting.",
+  "origin.earth": "Its story begins deep in the earth.",
+  "origin.mineral": "Heat and pressure gather the mineral.",
+  "origin.crystal": "Given time, the crystal grows.",
+  "origin.gemstone": "And one day, it is found.",
+  "birthstone": "Each month has its stone. Wave, or point, to find yours.",
+  "find": "Which quality feels like yours? Point, and poke, to choose.",
+  "find.reveal": "This is your stone.",
+  "jewellery.craft": "Cut by hand, facet by facet, over weeks.",
+  "jewellery.faceted": "Until the light within is free.",
+  "jewellery.ring": "And set in gold, it becomes something to be worn, and kept. Discover the jewellery."
+}

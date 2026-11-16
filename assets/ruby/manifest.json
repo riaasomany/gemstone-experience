@@ -1,0 +1,221 @@
+{
+ "frame": [
+  1440,
+  1024
+ ],
+ "plates": {
+  "hero": {
+   "file": "env-hero.webp",
+   "aspect": 1.4059,
+   "kb": 391
+  },
+  "entry": {
+   "file": "env-entry.webp",
+   "aspect": 1.4059,
+   "kb": 304
+  },
+  "origin": {
+   "file": "env-origin.webp",
+   "aspect": 1.4059,
+   "kb": 312
+  },
+  "formation": {
+   "file": "env-formation.webp",
+   "aspect": 1.4059,
+   "kb": 362
+  },
+  "upper": {
+   "file": "env-upper.webp",
+   "aspect": 1.4059,
+   "kb": 277
+  },
+  "chamber": {
+   "file": "env-chamber.webp",
+   "aspect": 1.7768,
+   "upscaled": true
+  },
+  "stage": {
+   "file": "env-stage.webp",
+   "aspect": 1.7768,
+   "upscaled": true
+  }
+ },
+ "stones": {
+  "corundum": {
+   "file": "stone-corundum.webp",
+   "aspect": 0.5064,
+   "kb": 350
+  },
+  "bloom1": {
+   "file": "stone-bloom1.webp",
+   "aspect": 0.4971,
+   "kb": 260
+  },
+  "bloom2": {
+   "file": "stone-bloom2.webp",
+   "aspect": 0.5071,
+   "kb": 304
+  },
+  "rough": {
+   "file": "stone-rough.webp",
+   "aspect": 0.5136,
+   "kb": 278
+  },
+  "polished": {
+   "file": "stone-polished.webp",
+   "aspect": 0.7844,
+   "kb": 165
+  },
+  "shatter": {
+   "file": "stone-shatter.webp",
+   "aspect": 0.9143,
+   "kb": 332
+  },
+  "character": {
+   "file": "stone-character.webp",
+   "aspect": 0.5171,
+   "kb": 267
+  },
+  "gem-ruby": {
+   "file": "gem-ruby.webp",
+   "aspect": 0.7844,
+   "kb": 165
+  },
+  "gem-amethyst": {
+   "file": "gem-amethyst.webp",
+   "aspect": 0.9946,
+   "kb": 208
+  },
+  "gem-emerald": {
+   "file": "gem-emerald.webp",
+   "aspect": 0.7356,
+   "kb": 83
+  },
+  "gem-aquamarine": {
+   "file": "gem-aquamarine.webp",
+   "aspect": 0.6736,
+   "kb": 184
+  },
+  "gem-sapphire": {
+   "file": "gem-sapphire.webp",
+   "aspect": 1.0235,
+   "kb": 170
+  }
+ },
+ "slots": {
+  "hero.amethyst": {
+   "cx": 198.2,
+   "cy": 626.8,
+   "h": 123.1
+  },
+  "hero.emerald": {
+   "cx": 439.6,
+   "cy": 614.3,
+   "h": 152.5
+  },
+  "hero.ruby": {
+   "cx": 715.3,
+   "cy": 583.2,
+   "h": 197.0
+  },
+  "hero.aquamarine": {
+   "cx": 966.4,
+   "cy": 609.1,
+   "h": 171.7
+  },
+  "hero.sapphire": {
+   "cx": 1209.1,
+   "cy": 620.7,
+   "h": 133.2
+  },
+  "sel.ruby": {
+   "cx": 723.4,
+   "cy": 531.6,
+   "h": 233.7
+  },
+  "sel.aquamarine": {
+   "cx": 966.5,
+   "cy": 642.9,
+   "h": 108.6
+  },
+  "sel.emerald": {
+   "cx": 440.3,
+   "cy": 640.3,
+   "h": 104.6
+  },
+  "sel.sapphire": {
+   "cx": 1209.1,
+   "cy": 646.0,
+   "h": 95.4
+  },
+  "sel.amethyst": {
+   "cx": 198.1,
+   "cy": 650.1,
+   "h": 79.7
+  },
+  "origin.corundum": {
+   "cx": 719.5,
+   "cy": 621.8,
+   "h": 530.2
+  },
+  "form.bloom1": {
+   "cx": 707.7,
+   "cy": 620.5,
+   "h": 540.7
+  },
+  "form.bloom2": {
+   "cx": 707.9,
+   "cy": 619.5,
+   "h": 553.4
+  },
+  "form.rough": {
+   "cx": 704.1,
+   "cy": 620.4,
+   "h": 557.5
+  },
+  "character": {
+   "cx": 640.6,
+   "cy": 750.8,
+   "h": 523.0
+  },
+  "origins.parked": {
+   "cx": 707.9,
+   "cy": 794.1,
+   "h": 219.5
+  },
+  "standard": {
+   "cx": 704.3,
+   "cy": 603.1,
+   "h": 591.2
+  },
+  "standard.pct": {
+   "cx": 865.0,
+   "cy": 562.0,
+   "h": 671.1
+  },
+  "shatter": {
+   "cx": 714.4,
+   "cy": 552.1,
+   "h": 636.4
+  },
+  "shatter.cut": {
+   "cx": 707.5,
+   "cy": 561.2,
+   "h": 456.2
+  },
+  "refined": {
+   "cx": 962.5,
+   "cy": 541.2,
+   "h": 456.2
+  }
+ },
+ "map": {
+  "file": "map.webp",
+  "rect": [
+   93,
+   159,
+   1254,
+   706
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+# local / generated
+.shots/
+.claude/
+.DS_Store
+.env
+node_modules/
+*.log
+
+# source masters: only the asset-prep tools use these (tools/*.py); they stay
+# on the designer's machine / shared drive, not in the repo
+assets/ruby/environments/
+assets/ruby/stones/
+assets/ruby/src/
+assets/models/src/
+assets/all/
+Stone Story/
