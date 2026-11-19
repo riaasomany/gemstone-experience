@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Origins V2 · The Earth Within</title>
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/origins-v2.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.17/dist/lenis.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="o2-canvas"></canvas>
+
+  <!-- editorial layer -->
+  <div class="o2-type">
+    <div class="o2-block o2-intro">
+      <p class="kicker">Chapter IV · Origins</p>
+      <h1>The earth within</h1>
+      <p class="line">Ruby is found across distinct geological regions of the world.</p>
+    </div>
+    <div class="o2-block o2-world">
+      <p class="kicker">Five origins</p>
+      <p class="list">Mozambique · Tanzania · Madagascar · Myanmar · Vietnam</p>
+    </div>
+    <div class="o2-block o2-region o2-africa">
+      <p class="kicker">Africa</p>
+      <h2>The eastern shore</h2>
+      <p class="line">Mozambique, Tanzania and the island of Madagascar.</p>
+    </div>
+    <div class="o2-block o2-region o2-asia">
+      <p class="kicker">Asia</p>
+      <h2>The northern highlands</h2>
+      <p class="line">Myanmar and Vietnam.</p>
+    </div>
+    <div class="o2-labels"></div>
+  </div>
+
+  <!-- debug: scrub the chapter, jump to a beat, play / pause -->
+  <aside class="o2-debug" aria-label="Debug controls">
+    <div class="row"><b>Origins V2</b><span class="readout">p 0.000 · beat 1</span></div>
+    <input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Chapter progress" />
+    <div class="beats"></div>
+    <div class="row">
+      <button type="button" data-mode="manual">Manual</button>
+      <button type="button" data-mode="automatic">Automatic</button>
+      <button type="button" class="release">Release scrub</button>
+    </div>
+    <p class="hint">Scroll, ↑/↓ to step a beat, or drag to scrub.</p>
+  </aside>
+
+  <script type="module" src="src/origins/harness.js"></script>
+</body>
+</html>
