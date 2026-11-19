@@ -61,6 +61,14 @@ back, renders the journey's cave into a texture while the cave shows (beats
 1–2 and 7) and passes the journey's framing of the ruby, so the handover is
 invisible. Automatic mode and gestures drive it unchanged.
 
-Palette: `?palette=oxblood` (default, the journey's) or `?palette=graphite`,
-on both `index.html` and `origins-v2.html`. Labels carry the origin stone
+Palette: `?palette=graphite` (default) or `?palette=oxblood`, on both
+`index.html` and `origins-v2.html`.
+
+Matching the cave: while the cave opens (and again as it closes) the scene
+carries the cave's atmosphere: a dark oxblood floor with the cave's glints
+and a soft crimson pool under the ruby, the cave's haze, near-black mottled
+rock with a crimson edge light (low specular, so it never reads grey), and a
+red bounce from the floor. It cools to the graphite palette as the camera
+rises. The camera holds the journey's framing until the iris has passed the
+ruby, and no rock stands between the camera and the ruby. Labels carry the origin stone
 images from `assets/ruby/origin-*.webp`.

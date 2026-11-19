@@ -36,7 +36,7 @@ renderer.toneMapping = THREE.NoToneMapping;               // (as the journey: gr
 renderer.transmissionResolutionScale = 0.5;               // (the ruby's refraction pass: half resolution)
 const DPR = () => Math.min(devicePixelRatio, 1.75);         // heat budget
 
-const palette = new URLSearchParams(location.search).get("palette") || "oxblood";
+const palette = new URLSearchParams(location.search).get("palette") || "graphite";
 const origins = await new OriginsV2(renderer, { palette }).load();
 document.documentElement.dataset.palette = palette;
 function resize() {

@@ -28,7 +28,7 @@
 // =========================================================================
 
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { loadCorundum } from "../journey/CorundumModel.js";
 import { ASSETS } from "../journey/story.js";
@@ -71,6 +71,9 @@ export const PALETTES = {
     land: "#d8cfc0", wall: "#5f5851", origin: "#dcc6bd", rock: "#1b191c", shard: "#26222a", inlay: 0x8e0b1f, ring: 0xb3152f,
   },
 };
+// the cave's light, carried into the opening (and back at the return) so the
+// world around the ruby is still the cave's before it cools to the palette
+const CAVE = { bg: "#1f0709", ground: ["#140405", "#2a0a0b"], pool: "#8e1a1c", rock: "#050102" };
 const rgb = (hex) => { const c = new THREE.Color(hex); const o = c.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace); return new THREE.Vector3(o.r, o.g, o.b); };
 
 // the chapter's beats, for the harness and the debug controls
@@ -95,7 +98,7 @@ const slabShader = {
     precision highp float;
     uniform sampler2D uLand; uniform vec4 uLandRect;
     uniform vec2 uRuby; uniform float uVein, uContour, uLandLines, uLinear;
-    uniform vec3 uG0, uG1, uFleck, uVeinC, uCNear, uCFar, uFog; uniform vec2 uFogRange;
+    uniform vec3 uG0, uG1, uFleck, uVeinC, uCNear, uCFar, uFog, uPoolC; uniform vec2 uFogRange; uniform float uPool;
     varying vec3 vW; varying float vDepth;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -108,6 +111,10 @@ const slabShader = {
       vec3 col = mix(uG0, uG1, fbm(p * 0.45));
       col += uFleck * smoothstep(0.985, 1.0, hash(floor(p * 9.0))) * 0.05;
       float dr = length(p - uRuby);
+      // the cave's floor glow, pooled under the ruby (while the cave's light lingers)
+      col += uPoolC * exp(-dr * dr / 40.0) * uPool * 0.4 + uPoolC * exp(-dr * dr / 500.0) * uPool * 0.06;
+      // the cave floor's glints (the journey's wet, speckled ground)
+      col += uPoolC * smoothstep(0.93, 1.0, hash(floor(p * 14.0))) * smoothstep(0.4, 0.8, fbm(p * 0.9)) * uPool * 0.5;
       // veins: crisp hairline seams reaching out from under the ruby, in runs
       vec2 q = p * 1.6 + vec2(noise(p * 0.3) * 2.2, noise(p * 0.3 + 7.0) * 2.2);
       float dv = abs(2.0 * noise(q) - 1.0);
@@ -127,7 +134,7 @@ const slabShader = {
 };
 
 // the journey's cave, behind the ruby; it opens in an organic iris from the
-// ruby outward (reveal 0 → 1) with a faint warm seam, and closes the same way
+// ruby outward (reveal 0 → 1) with a soft edge, and closes the same way
 const backdropShader = {
   vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`,
   fragmentShader: /* glsl */`
@@ -140,12 +147,10 @@ const backdropShader = {
     void main(){
       vec2 d = (vUv - uCentre) * uAspect;
       float r = length(d) + (noise(d * 5.0 + uTime * 0.05) - 0.5) * 0.16 + (noise(d * 13.0) - 0.5) * 0.04;
-      float edge = uReveal * 1.9;
-      float a = smoothstep(edge - 0.02, edge + 0.1, r);          // 1 = cave, 0 = opened
+      float edge = uReveal * 2.3 - 0.3;
+      float a = smoothstep(edge - 0.02, edge + 0.22, r);         // 1 = cave, 0 = opened: a soft edge (no added light: a bright seam reads as fog)
       if (uReveal <= 0.0) a = 1.0;
       vec3 c = texture2D(uTex, vUv).rgb;
-      float seam = a * (1.0 - a) * 4.0 * step(0.001, uReveal);
-      c += vec3(1.0, 0.55, 0.42) * seam * 0.12;
       gl_FragColor = vec4(c * a, a);
     }`,
 };
@@ -154,8 +159,8 @@ export class OriginsV2 {
   /** opts: { palette: "oxblood" | "graphite", linear: bool (inside the journey's post chain) } */
   constructor(renderer, opts = {}) {
     this.renderer = renderer;
-    this.opts = { palette: "oxblood", linear: false, ...opts };
-    this.pal = PALETTES[this.opts.palette] || PALETTES.oxblood;
+    this.opts = { palette: "graphite", linear: false, ...opts };
+    this.pal = PALETTES[this.opts.palette] || PALETTES.graphite;
     this.scene = new THREE.Scene();
     this.bg = new THREE.Color(this.pal.bg);
     this.scene.background = this.bg;
@@ -254,6 +259,11 @@ export class OriginsV2 {
       uG0: { value: rgb(P.ground[0]) }, uG1: { value: rgb(P.ground[1]) }, uFleck: { value: rgb(P.fleck) },
       uVeinC: { value: rgb(P.vein) }, uCNear: { value: rgb(P.contourNear) }, uCFar: { value: rgb(P.contour) },
       uFog: { value: rgb(P.bg) }, uFogRange: { value: new THREE.Vector2(60, 240) },
+      uPool: { value: 0 }, uPoolC: { value: rgb(CAVE.pool) },
+    };
+    this._mix = {                                     // palette ↔ cave, mixed per frame
+      g0: [rgb(P.ground[0]), rgb(CAVE.ground[0])], g1: [rgb(P.ground[1]), rgb(CAVE.ground[1])], fog: [rgb(P.bg), rgb(CAVE.bg)],
+      bg: [new THREE.Color(P.bg), new THREE.Color(CAVE.bg)], rock: [new THREE.Color(P.rock), new THREE.Color(CAVE.rock)],
     };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(420, 260), new THREE.ShaderMaterial({ ...slabShader, uniforms: this.slabU }));
     m.rotation.x = -Math.PI / 2;
@@ -318,27 +328,60 @@ export class OriginsV2 {
   }
 
   _rocks() {
-    const mat = new THREE.MeshStandardMaterial({ color: this.pal.rock, roughness: 0.8, metalness: 0.04, flatShading: true, envMapIntensity: 0.25 });
+    // (low specular: on a near-black stone the key light's sheen read as grey)
+    const mat = new THREE.MeshPhysicalMaterial({ color: this.pal.rock, roughness: 0.85, metalness: 0, specularIntensity: 0.12, envMapIntensity: 0.06 });
+    // grain: the cave's rock is mottled, with (while the cave's light
+    // lingers) faint crimson seams, like the floor's
+    this.rockU = { uCave: { value: 1 } };
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uCave = this.rockU.uCave;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRP;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRP = position * 7.0;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+        varying vec3 vRP; uniform float uCave;
+        float rh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float rn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(rh(i), rh(i + vec3(1,0,0)), f.x), mix(rh(i + vec3(0,1,0)), rh(i + vec3(1,1,0)), f.x), f.y),
+                     mix(mix(rh(i + vec3(0,0,1)), rh(i + vec3(1,0,1)), f.x), mix(rh(i + vec3(0,1,1)), rh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+        float mott = rn(vRP * 0.6) * 0.6 + rn(vRP * 2.3) * 0.4;
+        diffuseColor.rgb *= 0.45 + 1.1 * mott;`)
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(0.5, 0.03, 0.03) * smoothstep(0.9, 0.97, rn(vRP * 5.0)) * smoothstep(0.5, 0.8, rn(vRP * 0.7)) * uCave * 0.12;
+        // the cave's crimson edge light on the silhouettes
+        float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.0);
+        totalEmissiveRadiance += vec3(0.42, 0.035, 0.03) * fr * (0.5 + mott) * uCave * 0.5;`);
+    };
+    this.rockMat = mat;
+    // a crimson light from the cave floor, under the ruby (fades with the cave)
+    this.caveLight = new THREE.PointLight(0xff3b32, 0, 18, 1.2);
+    this.caveLight.position.copy(R).add(new THREE.Vector3(0, 1.4, 2.4));    // (off the base rock: no hot spot)
+    this.scene.add(this.caveLight);
     let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const rock = (r) => {
-      const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position, seed = rnd() * 100;
-      const f = (x, y, z) => { const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed) * 43758.5453; return h - Math.floor(h); };
-      for (let i = 0; i < p.count; i++) {        // by position: shared corners move together — faceted, never torn
-        const x = +p.getX(i).toFixed(4), y = +p.getY(i).toFixed(4), z = +p.getZ(i).toFixed(4), k = 0.84 + 0.3 * f(x, y, z);
-        p.setXYZ(i, x * k, y * k, z * k);
+      const g = mergeVertices(new THREE.IcosahedronGeometry(r, 4)), p = g.attributes.position, seed = rnd() * 100;
+      // smooth layered undulation + a few flat "cleaved" planes: weathered stone, like the cave's
+      const n = (x, y, z, fq) => Math.sin(x * fq + seed) * Math.sin(y * fq * 1.3 + seed * 0.7) * Math.sin(z * fq * 0.9 + seed * 1.3);
+      const cuts = [0, 1, 2, 3, 4].map(() => new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize());
+      const v = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).divideScalar(r);
+        let k = 1 + 0.16 * n(v.x, v.y, v.z, 2.3) + 0.07 * n(v.x, v.y, v.z, 5.7) + 0.03 * n(v.x, v.y, v.z, 13.1);
+        for (const c of cuts) { const d = v.dot(c); if (d * k > 0.74) k = 0.74 / d; }
+        p.setXYZ(i, v.x * k * r, v.y * k * r, v.z * k * r);
       }
       g.computeVertexNormals(); return g;
     };
     this.rocks = new THREE.Group();
     const base = new THREE.Mesh(rock(1.25), mat); base.scale.set(1.25, 0.42, 1.1); base.position.set(0, 0.25, 0); this.rocks.add(base);
-    for (let i = 0; i < 13; i++) {
-      const a = (i / 13) * Math.PI * 2 + rnd() * 0.4, d = 2.4 + rnd() * 2.8;
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + rnd() * 0.4, d = 2.4 + rnd() * 2.8;
       const m = new THREE.Mesh(rock(0.5 + rnd() * 0.9), mat);
       const tall = rnd() < 0.25;
       m.scale.set(0.9 + rnd() * 0.5, tall ? 1.2 + rnd() * 0.9 : 0.5 + rnd() * 0.5, 0.9 + rnd() * 0.5);
       m.position.set(Math.cos(a) * d, m.scale.y * 0.35, Math.sin(a) * d - (i % 3 === 0 ? 1.4 : 0));
       m.rotation.set(rnd() * 0.5, rnd() * 6.28, rnd() * 0.5);
-      if (Math.sin(a) > 0.4) m.scale.multiplyScalar(0.5);       // the camera's side stays open
+      if (Math.sin(a) > 0.25) continue;                          // the camera's side stays open: nothing between it and the ruby
       this.rocks.add(m);
     }
     this.rocks.position.copy(R);
@@ -400,7 +443,7 @@ export class OriginsV2 {
     const V = (x, y, z) => new THREE.Vector3(x, y, z), C = R.clone().setY(RUBY_Y);
     return [
       { p: 0.0, close: true },
-      { p: 0.06, close: true, push: 0.12 },
+      { p: 0.1, close: true, push: 0.12 },       // (held until the iris has passed the ruby: the cave texture's ruby never shows beside it)
       { p: 0.24, pos: C.clone().add(V(1.5, 13, 21)), tgt: R.clone().add(V(-2, 0, -3)) },
       { p: 0.4, pos: V(1.5, 74, 82), tgt: V(1.5, 0, -1.5) },
       { p: 0.48, pos: V(0.5, 72, 80), tgt: V(0.5, 0, -1.5) },
@@ -420,7 +463,7 @@ export class OriginsV2 {
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), d = f.ratio * RUBY_H * (1 + (push || 0));
     const C = R.clone().setY(RUBY_Y);
     outPos.set(C.x - f.nx * d * tan * this.camera.aspect, C.y - f.ny * d * tan, C.z + d);
-    outTgt.copy(outPos).add(new THREE.Vector3(0, 0, -1));
+    outTgt.copy(outPos).add(new THREE.Vector3(0, 0, -d));      // (aimed at the ruby's depth: blends calmly into the pull-back)
   }
   _samplePath(p, frame) {
     const ks = this.keys;
@@ -452,10 +495,21 @@ export class OriginsV2 {
     this.slabU.uVein.value = vein; this.slabU.uContour.value = contour; this.slabU.uLandLines.value = bell(p, 0.76, 0.9);
     this.reliefU.uRise.value = rise;
     const out = sine(seg(p, 0.1, 0.4)) * (1 - sine(seg(p, 0.86, 1)));
-    this.scene.fog.near = 12 + 60 * out; this.scene.fog.far = 60 + 190 * out;
+    // the cave's light: full while the cave is around the ruby, cooling to
+    // the palette as the camera rises (and warming again on the way back)
+    const cave = Math.max(1 - sine(seg(p, 0.08, 0.34)), sine(seg(p, 0.78, 0.95)));
+    const X = this._mix, mv = (o, a, b) => o.copy(a).lerp(b, cave);
+    mv(this.slabU.uG0.value, ...X.g0); mv(this.slabU.uG1.value, ...X.g1); mv(this.slabU.uFog.value, ...X.fog);
+    this.slabU.uPool.value = cave;
+    this.bg.copy(X.bg[0]).lerp(X.bg[1], cave); this.scene.fog.color.copy(this.bg);
+    this.rockMat.color.copy(X.rock[0]).lerp(X.rock[1], cave); this.rockU.uCave.value = cave;
+    // (the floor light waits until the cave has begun to open, so it never
+    // touches the ruby at the handover)
+    this.caveLight.intensity = 12 * cave * seg(p, 0.05, 0.14) * (1 - seg(p, 0.88, 0.95));
+    this.scene.fog.near = lerp(12 + 60 * out, 5, cave * 0.6); this.scene.fog.far = lerp(60 + 190 * out, 34, cave * 0.6);   // (the cave's haze)
     this.slabU.uFogRange.value.set(this.scene.fog.near, this.scene.fog.far);
     // the cave: closed around the ruby at both ends, opening in between
-    const reveal = sine(seg(p, 0.03, 0.22)) * (1 - sine(seg(p, 0.85, 0.985)));
+    const reveal = sine(seg(p, 0.02, 0.17)) * (1 - sine(seg(p, 0.86, 0.99)));
     this.backdrop.visible = !!ctx.backdrop && reveal < 0.999;
     if (this.backdrop.visible) {
       this.backU.uTex.value = ctx.backdrop; this.backU.uReveal.value = reveal; this.backU.uTime.value = t;
@@ -465,6 +519,8 @@ export class OriginsV2 {
     }
     // lighting: the journey's while the cave is around the ruby, the map's after
     this._setLights(ctx.backdrop ? sine(seg(p, 0.06, 0.24)) * (1 - sine(seg(p, 0.86, 0.98))) : 1);
+    // the red floor, bounced up the rocks (not at the handover: the ruby must match)
+    this.hemi.groundColor.lerp(this._c2.set(CAVE.pool), cave * 0.8 * seg(p, 0.05, 0.14) * (1 - seg(p, 0.88, 0.95)));
 
     // ---- origins
     const shown = ease(seg(p, 0.38, 0.46)) * (1 - seg(p, 0.8, 0.86));

@@ -278,7 +278,7 @@ export class RubyJourney {
   _originsLoad() {
     if (this._o2Loading || !this.engine.corundum) return;
     this._o2Loading = true;
-    const palette = new URLSearchParams(location.search).get("palette") || "oxblood";
+    const palette = new URLSearchParams(location.search).get("palette") || "graphite";
     const o2 = new OriginsV2(this.stage.renderer, { palette, linear: true });
     o2.load({ ruby: this.engine.corundum, env: this.engine.scene.environment }).then(() => {
       this.o2 = o2;
