@@ -56,7 +56,7 @@ export const SLOTS = {
   "hero.aquamarine": [966.4, 609.1, 171.7], "hero.sapphire": [1209.1, 620.7, 133.2],
   "sel.ruby": [723.4, 531.6, 233.7], "sel.aquamarine": [966.5, 642.9, 108.6], "sel.emerald": [440.3, 640.3, 104.6],
   "sel.sapphire": [1209.1, 646.0, 95.4], "sel.amethyst": [198.1, 650.1, 79.7],
-  "fall.mid": [720.0, 560.0, 250.0],      // where the falling ruby softens behind the RUBY title
+  "fall.mid": [720.0, 712.0, 196.0],      // where the chosen ruby rests, under the RUBY title and its line
   "origin.corundum": [719.5, 621.8, 530.2], "form.bloom1": [707.7, 620.5, 540.7], "form.bloom2": [707.9, 619.5, 553.4],
   "form.rough": [704.1, 620.4, 557.5], character: [640.6, 620.8, 523.0], "origins.parked": [707.9, 794.1, 219.5],
   standard: [704.3, 603.1, 591.2], "standard.pct": [850.0, 600.0, 591.0], shatter: [714.4, 552.1, 636.4],
@@ -134,10 +134,10 @@ export const KEYS = [
   // (The ruby's FALL into its world — FallFX.js — is built but switched off:
   // to bring it back, add `fall: true` + lead 0.42, dur 3.0 and `fall: 1` to
   // this key, as in the README.)
-  // (the chosen ruby FALLS — FallFX.updateDrop, `fall` 0 → 1 here: it sinks
-  // with the dreamy descent to the middle of the cave and softens — blurred,
-  // translucent — as the RUBY title and its line arrive over it; the
-  // corundum key carries on the fall, 1 → 2, where it becomes the corundum)
+  // (the chosen ruby — FallFX.updateDrop, `fall` 0 → 1 here: the world
+  // fades into a maroon-black glow and the ruby glides to the centre, sharp
+  // and softly lit, as the RUBY title and its line arrive above it; the
+  // corundum key carries it on, 1 → 2, into the corundum's heart)
   { id: "descent", label: "Ruby", set: "entry", move: "down", travel: 2.6, lead: 0.22, pass: true, seam: "#ffe2c4", dur: 3.8, hold: 0.15, pulse: { veil: [0.6, 0.24] }, v: {
     red: 0.05,
     "cam.y": -1, "cam.zoom": 1, "op.hero": 0.5, "gems.sel": 1, "gems.dim": 1, "gems.glow": 1, tint: "#ffffff",
@@ -150,15 +150,13 @@ export const KEYS = [
 
   // C — deeper, to the origin: the shards of the upper chamber stream past,
   // a layer of rock closes and opens, and the corundum is found in the dark
-  // …once the text is read: the ruby comes back into focus and plunges on
-  // through the next dissolve; where it lands, the corundum's crystal shards
-  // fly in and close over it, seams glowing as they meet, and the ruby sinks
-  // into the heart of the sealed clear crystal — the stone back at its origin
-  // (fall 1 → 2, stone.assemble 0 → 1: the transformation, in reverse)
+  // …once the text is read: the ruby glides down into the heart of the
+  // corundum; a light passes across it as its glow swells, the clear crystal
+  // fades in around it, and the dark lifts on the cave (fall 1 → 2)
   { id: "corundum", label: "Corundum", set: "origin", move: "down", seam: "#e9dccb", dur: 3.6, hold: 0.8, oneScroll: 4.2, v: {
     red: 0,
     "cam.y": -1, "t.ruby": 2, "t.rubySub": 2, "gems.ruby": 0, ...S("origin.corundum"), "stone.op": 1, "t.corundum": 1, dust: 0.5, dustColor: "#e9dccb", fall: 2, "stone.assemble": 1,
-  }, win: { "t.ruby": [0, 0.25], "t.rubySub": [0, 0.2], "stone.cx": [0, 0.01], "stone.cy": [0, 0.01], "stone.h": [0, 0.01], "stone.op": [0.3, 0.44], "stone.assemble": [0.36, 0.88], "t.corundum": [0.8, 1] } },
+  }, win: { "t.ruby": [0, 0.25], "t.rubySub": [0, 0.2], "stone.cx": [0, 0.01], "stone.cy": [0, 0.01], "stone.h": [0, 0.01], "stone.op": [0.3, 0.44], "stone.assemble": [0, 0.01], "t.corundum": [0.8, 1] } },
 
   // D — the deepest point turns: the camera begins to rise through heat;
   // chromium blooms from the stone's core outward

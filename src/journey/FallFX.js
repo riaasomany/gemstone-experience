@@ -7,6 +7,10 @@
 //  rushing past as the camera drops into the cave — lands at the centre with
 //  a horizontal glint, then sinks into the depth as RUBY rises in.
 //
+//  (In use now: updateDrop, the quiet version: a maroon-black glow, the ruby
+//  gliding to the centre and into the corundum. The streak version below,
+//  update(), is kept but unused.)
+//
 //  Everything is a pure function of the `fall` channel (0 → 1 over the
 //  descent key), so scrolling scrubs it and scrolling back rewinds it.
 //    0.00–0.10  the chosen ruby (its pose is handed over from the pedestal)
@@ -40,13 +44,24 @@ export class FallFX {
   /** @param {THREE.Scene} scene  @param {(order:number)=>{mesh,u}} sprite  the engine's sprite factory */
   constructor(scene, sprite) {
     // ---- the veil: a soft gradient the hero world dissolves into
-    this.veilU = { uOpacity: { value: 0 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() } };
+    this.veilU = { uOpacity: { value: 0 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() },
+      uRadial: { value: 0 }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uAsp: { value: 1 },
+      uHalo: { value: 0 }, uHaloR: { value: 0.2 }, uHaloC: { value: new THREE.Color("#c2142e").convertSRGBToLinear() } };
     this.veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: this.veilU, transparent: false, depthTest: false, depthWrite: false,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uOpacity; uniform vec3 uTop, uBot; varying vec2 vUv;
-        void main(){ vec3 c = mix(uBot, uTop, smoothstep(0.0, 1.0, vUv.y)); gl_FragColor = vec4(c * uOpacity, uOpacity); }`,
+      // linear (top → bottom) or radial (uTop at uC, falling off to uBot)
+      // (+ a soft halo of the ruby's own light around it: a smooth falloff
+      // over the whole screen, never a visible edge)
+      fragmentShader: `uniform float uOpacity, uRadial, uAsp, uHalo, uHaloR; uniform vec3 uTop, uBot, uHaloC; uniform vec2 uC; varying vec2 vUv;
+        void main(){
+          vec3 lin = mix(uBot, uTop, smoothstep(0.0, 1.0, vUv.y));
+          float r = length((vUv - uC) * vec2(uAsp, 1.0));
+          vec3 rad = mix(uTop, uBot, smoothstep(0.0, 0.95, r));
+          float hr = r / uHaloR;
+          rad += uHaloC * uHalo * (exp(-hr * hr * 1.6) * 0.7 + exp(-hr * 1.4) * 0.3);
+          gl_FragColor = vec4(mix(lin, rad, uRadial) * uOpacity, uOpacity); }`,
     }));
     // (in three's opaque list, premultiplied: drawn after the cave plates but
     // BEFORE the transmissive 3D corundum, so the wash never covers the stone)
@@ -155,62 +170,67 @@ export class FallFX {
    * @param {THREE.Texture} tex  the ruby's image
    */
   /**
-   * The editorial fall (in use): no streaks, veil or flare — the chosen ruby
-   * itself falls, in two movements (story.js `fall`, 0 → 2):
+   * The quiet descent (in use; story.js `fall`, 0 → 2). No streaks, no drop:
    *   0.00–0.25  on its pedestal, being chosen (its pose is tracked)
-   *   0.25–0.95  a drop with weight: a breath upward, then it plunges with the
-   *              descent — stretching with its speed — overshoots, and floats
-   *              back up to the middle of the cave, softening (blurred,
-   *              translucent) as the RUBY title arrives over it
-   *   1.00–1.38  sharp again, it plunges on to where the corundum will stand…
-   *   1.38–2.00  …and hands over to the polished ruby inside the 3D corundum,
-   *              whose shards close around it (Journey.js: stone.assemble)
+   *   0.16–0.50  the world fades into a maroon-black glow (opaque); the ruby
+   *              glides to the centre, sharp, with a soft halo and its slow
+   *              light sweep, and the RUBY title and its line arrive above it
+   *   1.00–1.28  it glides to the corundum's heart; a single light passes
+   *              across it as its glow swells…
+   *   1.30–1.75  …from 1.30 the ruby inside the corundum takes over
+   *              (Journey.js: core) as the clear corundum fades in around it,
+   *              and dissolves into the crystal; the dark lifts on the cave
    */
   updateDrop(f, L, t, rubyPose, tex, aspect, mid, land) {
-    this.veil.visible = this.lines.visible = this.flare.visible = false;
-    if (f < 0.2 || f >= 1.999) { if (rubyPose && f < 0.25) this.from = { ...rubyPose }; this.gem.mesh.visible = false; return; }
-    this._landX = (land[0] - FW / 2) * L.fs; this._landY = land[1];
-    if (f >= 1.38 && f < 1.999) { this.gem.mesh.visible = false; this._dropFX(f, L, t, this._landX, (FH / 2 - land[1]) * L.fs, land[2] * L.fs * 0.62); return; }
-    if (f < 0.25 || f >= 1.999) { if (rubyPose && f < 0.25) this.from = { ...rubyPose }; this.gem.mesh.visible = false; return; }
-    const from = this.from || { x: 0, y: 0, h: 230 * L.fs };
+    this.lines.visible = this.flare.visible = false;
     const fs = L.fs;
-    const P = (s) => ({ x: (s[0] - FW / 2) * fs, y: (FH / 2 - s[1]) * fs, h: s[2] * fs });
-    const M = P(mid), D = P(land); D.h *= 0.62;
-    let x, y, h, soft = 0, vel = 0, turn;
+    const P = (q) => ({ x: (q[0] - FW / 2) * fs, y: (FH / 2 - q[1]) * fs, h: q[2] * fs });
+    const M = P(mid), D = P(land); D.h *= 0.4;            // (inside the crystal: Journey.js core, the same size)
+    if (rubyPose) this.from = { ...rubyPose };                // (live: the pedestal ruby, wherever the world has carried it)
+    const from = this.from || M;
+
+    // ---- the ruby
+    let x, y, h, glow = 0.18, bright = 1, sweep = -1;
     if (f < 1) {
-      const lift = Math.sin(Math.PI * seg(f, 0.25, 0.36)) * 34 * fs;        // the breath before the drop
-      const d = seg(f, 0.33, 0.74), dk = d * d * d;                           // gravity: slow, then all at once
-      const low = M.y - 120 * fs;                                             // it overshoots the middle…
-      const rise = easeIO(seg(f, 0.72, 0.95));                                // …and floats back up, as if into water
-      x = from.x + (M.x - from.x) * Math.min(1, dk * 1.1) + Math.sin(d * Math.PI) * 20 * fs;
-      y = from.y + lift + (low - from.y) * dk + (M.y - low) * rise;
-      h = from.h + (M.h * 1.05 - from.h) * Math.min(1, dk * 1.2) - M.h * 0.05 * rise;
-      vel = d > 0 && d < 1 ? 3 * d * d : 0;                                   // (normalised speed)
-      soft = easeIO(seg(f, 0.74, 0.95));
-      turn = Math.sin(d * Math.PI * 2.2) * 0.22 * (1 - rise);
+      const k = easeIO(seg(f, 0.25, 0.7));
+      x = from.x + (M.x - from.x) * k; y = from.y + (M.y - from.y) * k; h = from.h + (M.h - from.h) * k;
+      glow = 0.14 + 0.22 * k;
     } else {
-      const g = (f - 1) / 0.38;                                               // 0 → 1 over 1.00–1.38
-      const lift = Math.sin(Math.PI * seg(g, 0, 0.22)) * 22 * fs;
-      const d = seg(g, 0.15, 1), dk = d * d * (3 - 2 * d) * 0.35 + d * d * 0.65;
-      x = M.x + (D.x - M.x) * dk; y = M.y + lift + (D.y - M.y) * dk; h = M.h + (D.h - M.h) * dk;
-      vel = d > 0 && d < 1 ? 1.6 * d : 0;
-      soft = 1 - easeIO(seg(g, 0, 0.3));
-      turn = Math.sin(d * Math.PI) * 0.16;
+      const k = easeIO(seg(f, 1.0, 1.28)), g = f - 1;
+      x = M.x + (D.x - M.x) * k; y = M.y + (D.y - M.y) * k; h = M.h + (D.h - M.h) * k;
+      const swell = bell(seg(g, 0.06, 0.34));
+      glow = 0.36 + 0.4 * swell; bright = 1 + 0.22 * swell;
+      sweep = seg(g, 0.05, 0.27);                          // one light passing across it, with the scroll
     }
-    const stretch = 1 + Math.min(0.22, vel * 0.09);                          // speed reads as a slight stretch
-    const gu = this.gem.u;
-    this.gem.mesh.visible = true;
-    gu.map.value = tex;
-    gu.uOpacity.value = 1 - 0.62 * soft;
-    gu.uBlur.value = Math.min(1, soft * 0.9 + vel * 0.08);
-    gu.uBright.value = 1 + 0.12 * Math.min(1, vel) - 0.15 * soft;
-    gu.uSparkle.value = 0.25 * (1 - soft);
-    gu.uGlow.value = 0;
-    gu.uTime.value = t;
-    this.gem.mesh.scale.set(h * aspect * 2.6 / Math.sqrt(stretch), h * 2.6 * stretch, 1);
-    this.gem.mesh.position.set(x, y, 2.5);
-    this.gem.mesh.rotation.z = turn;
-    this._dropFX(f, L, t, x, y, h);
+    y += Math.sin(t * 0.7) * 3 * fs * (f < 1 ? 1 : 1 - seg(f, 1.0, 1.2));   // a slow float, as on its pedestal
+    const gu = this.gem.u, on = f >= 0.25 && f < 1.3;
+    this.gem.mesh.visible = on;
+    if (on) {
+      gu.map.value = tex;
+      gu.uOpacity.value = 1; gu.uBlur.value = 0; gu.uBright.value = bright; gu.uGlow.value = 0;   // (its glow is the veil's halo)
+      // the sprite's sweep: time-led while it waits, scroll-led as it enters the crystal
+      if (sweep <= 0 || sweep >= 1) { gu.uSparkle.value = 0.25; gu.uTime.value = t; }
+      else { gu.uSparkle.value = Math.max(1e-4, sweep * 0.999 / 3.1); gu.uTime.value = 0; }
+      this.gem.mesh.scale.set(h * aspect * 2.6, h * 2.6, 1);
+      this.gem.mesh.position.set(x, y, 2.5);
+      this.gem.mesh.rotation.z = 0;
+    }
+
+    // ---- the veil: maroon at the ruby, black at the edges
+    const veil = f < 0.16 || f >= 1.999 ? 0 : f < 1 ? easeIO(seg(f, 0.16, 0.5)) : 1 - easeIO(seg(f, 1.3, 1.75));
+    this.veilOp = veil;                                    // (the engine fades the other gems with it: they draw after it)
+    this.veil.visible = veil > 0.003;
+    if (this.veil.visible) {
+      const vu = this.veilU, cx = on ? x : D.x, cy = on ? y : D.y;
+      vu.uRadial.value = 1;
+      vu.uTop.value.set("#3e0b13").convertSRGBToLinear();
+      vu.uBot.value.set("#050102").convertSRGBToLinear();
+      vu.uOpacity.value = veil;
+      vu.uHalo.value = glow * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
+      vu.uAsp.value = L.vw / L.vh;
+      vu.uC.value.set(cx / (L.vw * 1.1) + 0.5, cy / (L.vh * 1.1) + 0.5);
+      this.veil.scale.set(L.vw * 1.1, L.vh * 1.1, 1); this.veil.position.set(0, 0, 0.8);
+    }
   }
 
   // The feel of the fall around the ruby (both movements): fine lines of light
@@ -254,6 +274,7 @@ export class FallFX {
       vu.uTop.value.copy(cA[0]).lerp(cB[0], mix).convertSRGBToLinear();
       vu.uBot.value.copy(cA[1]).lerp(cB[1], mix).convertSRGBToLinear();
       vu.uOpacity.value = veil;
+      vu.uHalo.value = glow * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
       this.veil.scale.set(L.vw * 1.1, L.vh * 1.1, 1); this.veil.position.set(0, 0, 0.8);
     }
     this.flare.visible = glint > 0.003;

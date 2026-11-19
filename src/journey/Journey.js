@@ -457,6 +457,7 @@ export class Journey {
       const back = Math.max(0, -g.focus), lit = Math.max(0, g.focus);
       const fallen = isRuby ? ((S.fall || 0) >= 0.25 && (S.fall || 0) < 1.999 ? 0 : 1) : 1;   // (the fall takes it over once chosen)
       g.u.uOpacity.value = (isRuby ? S["gems.ruby"] * fallen : S["gems.op"] * lerp(1, 0.3, S["gems.dim"])) * (1 - back * 0.6);
+      if (!isRuby) g.u.uOpacity.value *= 1 - (this.fall.veilOp || 0);     // (under the chosen ruby's veil)
       if (isRuby) this._rubyPose = { x: g.mesh.position.x, y: g.mesh.position.y, h: h * bs * gz };
       // …and every stone but the one for the chosen month blurs with the world
       g.u.uBlur.value = this._bgBlur * (1 - lit);
@@ -585,9 +586,9 @@ export class Journey {
     const gemTex = this.t(ASSETS.gems.ruby[0]);
     cu.tA.value = gemTex; cu.tB.value = gemTex; cu.uAspA.value = cu.uAspB.value = ASSETS.gems.ruby[1];
     cu.uMix.value = 0; cu.uSwap.value = 1; cu.uGlow.value = 0.25 + S["core.flash"] * 0.5;
-    // the fallen ruby, inside the corundum as its shards close (fall 1.38 → 2):
+    // the chosen ruby, inside the corundum as it fades in around it (fall 1.3 → 2):
     // it sinks into the crystal's heart, shrinking, and dissolves into it
-    const fl = S.fall || 0, gin = fl >= 1.38 && fl < 1.999 ? (fl - 1.38) / 0.62 : -1;
+    const fl = S.fall || 0, gin = fl >= 1.3 && fl < 1.999 ? (fl - 1.3) / 0.7 : -1;
     const innerOp = gin >= 0 ? 1 - smoothstep01(gin, 0.45, 0.9) : 0;
     const coreOp = Math.max(S["core.op"], innerOp);
     cu.uFlash.value = S["core.flash"]; cu.uSparkle.value = 1; cu.uTime.value = t; cu.uOpacity.value = coreOp;
@@ -599,7 +600,7 @@ export class Journey {
     const w = onPedestal ? (smp.k < 0.5 ? 4 * smp.k ** 3 : 1 - Math.pow(-2 * smp.k + 2, 3) / 2) : 0;
     const ms = lerp(fs, L.hs, w);
     const inner = innerOp > 0 && S["core.op"] < 0.01;
-    const ch = (inner ? S["stone.h"] * 0.62 / 1.03 : S["core.h"]) * ms * 1.03;
+    const ch = (inner ? S["stone.h"] * 0.4 / 1.03 : S["core.h"]) * ms * 1.03;
     const ground = S["core.ground"] || 0;              // standing on the floor: no float
     const cf = onPedestal ? Math.sin(t * 0.7 + 2 * 1.3) * 4 * ms * clamp01((smp.k - 0.8) * 5) : Math.sin(t * 0.5 + 1) * 4 * fs * (1 - ground);
     c.mesh.visible = coreOp > 0.002;
