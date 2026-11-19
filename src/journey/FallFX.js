@@ -68,12 +68,13 @@ export class FallFX {
           float r = length((vUv - uC) * vec2(uAsp, 1.0));
           vec3 rad = mix(uTop, uBot, smoothstep(0.0, 0.95, r));
           if (uSmoke > 0.001) {
-            // smoke: warped fbm, thick towards the edges and corners, thin at the centre
+            // smoke: warped fbm, drifting over the whole screen, a little thinner at the centre
             float t = uTime * 0.025;
             vec2 q = vec2(fbm(sp * 1.6 + vec2(t, -t * 0.6)), fbm(sp * 1.6 + vec2(5.2 - t * 0.7, 1.3 + t)));
-            float sm = fbm(sp * 2.2 + q * 2.4 + vec2(-t * 0.5, t * 0.3));
+            float sm = fbm(sp * 3.1 + q * 2.8 + vec2(-t * 0.5, t * 0.3));
+            float sm2 = fbm(sp * 5.5 - q * 1.7 + vec2(t * 0.4, -t * 0.2) + 31.0);           // smaller, scattered patches
             float edge = smoothstep(0.18, 0.75, length((vUv - 0.5) * vec2(uAsp, 1.0)));
-            float dens = smoothstep(0.5, 0.92, sm) * (0.12 + 0.88 * edge);
+            float dens = max(smoothstep(0.44, 0.88, sm), smoothstep(0.52, 0.9, sm2) * 0.8) * (0.55 + 0.45 * edge);   // (across the whole screen; a touch thinner at the centre)
             float wisp = smoothstep(0.55, 0.78, fbm(sp * 7.0 + q * 3.0 - t)) * dens;      // fine filaments
             float grain = 0.7 + 0.6 * noise(sp * 120.0 + q * 20.0);                          // its grain
             vec3 smoke = (vec3(0.17, 0.01, 0.007) * dens + vec3(0.5, 0.05, 0.025) * wisp * 0.45) * grain;
