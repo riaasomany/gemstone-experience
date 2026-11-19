@@ -14,8 +14,8 @@
 import * as THREE from "three";
 import { Timeline } from "../journey/Timeline.js";
 import { JourneyInput } from "../journey/JourneyInput.js";
-import { COPY } from "../journey/story.js";
 import { OriginsV2, BEATS } from "./OriginsV2.js";
+import { OriginsOverlay } from "./OriginsOverlay.js";
 
 // one key per beat; o2 eases (sine) between them, rests on each
 const KEYS = [
@@ -36,7 +36,9 @@ renderer.toneMapping = THREE.NoToneMapping;               // (as the journey: gr
 renderer.transmissionResolutionScale = 0.5;               // (the ruby's refraction pass: half resolution)
 const DPR = () => Math.min(devicePixelRatio, 1.75);         // heat budget
 
-const origins = await new OriginsV2(renderer).load();
+const palette = new URLSearchParams(location.search).get("palette") || "oxblood";
+const origins = await new OriginsV2(renderer, { palette }).load();
+document.documentElement.dataset.palette = palette;
 function resize() {
   if (!innerWidth || !innerHeight) return;                  // (a hidden / collapsed window: wait for a real size)
   renderer.setPixelRatio(DPR()); renderer.setSize(innerWidth, innerHeight, false);
@@ -51,30 +53,8 @@ input.enter(0);
 
 // ---------------------------------------------------------------- editorial
 const $ = (s) => document.querySelector(s);
-const setT = (el, t) => { const s = t.toFixed(3); if (el._t !== s) { el._t = s; el.style.setProperty("--t", s); } };
-const lines = Object.fromEntries(COPY.origins.places.map((p) => [p.name.toLowerCase(), p.line.replace(/<br>/g, " ")]));
-const labelsEl = $(".o2-labels");
-const labelEls = {};
-for (const o of origins.origins) {
-  const el = labelsEl.appendChild(document.createElement("div"));
-  el.className = "o2-label";
-  el.innerHTML = `<b>${o.name}</b><span>${lines[o.name.toLowerCase()] || ""}</span><small>Country-level marker</small>`;
-  labelEls[o.name] = el;
-}
-const ease = (x) => 1 - Math.pow(1 - x, 3);
-const seg = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-function editorial(p) {
-  setT($(".o2-intro"), ease(seg(p, 0.0, 0.03)) * (1 - seg(p, 0.08, 0.16)) + ease(seg(p, 0.96, 1)) * 0);
-  setT($(".o2-world"), ease(seg(p, 0.42, 0.47)) * (1 - seg(p, 0.5, 0.54)));
-  setT($(".o2-africa"), ease(seg(p, 0.53, 0.58)) * (1 - seg(p, 0.65, 0.68)));
-  setT($(".o2-asia"), ease(seg(p, 0.69, 0.74)) * (1 - seg(p, 0.8, 0.83)));
-  const w = innerWidth, h = innerHeight;
-  for (const l of origins.project(w, h)) {
-    const el = labelEls[l.name], a = l.label * l.shown;
-    const s = a.toFixed(3); if (el._a !== s) { el._a = s; el.style.setProperty("--a", s); }
-    if (a > 0.001) el.style.transform = `translate3d(${(l.x + 44).toFixed(1)}px, ${(l.y - 14).toFixed(1)}px, 0)`;
-  }
-}
+const overlay = new OriginsOverlay(document.body, origins.origins);
+function editorial(p) { overlay.update(p, origins.project(innerWidth, innerHeight)); }
 
 // ---------------------------------------------------------------- debug
 const dbg = $(".o2-debug"), scrub = $(".scrub"), readout = $(".readout");

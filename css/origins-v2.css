@@ -1,54 +1,40 @@
 /* Origins V2 test page — editorial type over the 3D chapter, and debug UI */
-:root {
+.o2-type, .o2-debug {
   --ink: #eee7dc;
   --muted: rgba(238, 231, 220, 0.62);
   --ruby: #c8213c;
   --display: "Richmond Display", "Cormorant Garamond", Georgia, serif;
   --ui: "Avenir Next", "Avenir LT Std", "Helvetica Neue", Arial, sans-serif;
 }
-html { background: #0c0b0d; scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
-body { margin: 0; background: #0c0b0d; color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
-#o2-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-#journey-space { width: 1px; }               /* the timeline's scroll length (JourneyInput) */
 
-.o2-type { position: fixed; inset: 0; pointer-events: none; }
+.o2-type { position: fixed; inset: 0; pointer-events: none; color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
 .o2-block { position: absolute; display: grid; gap: 10px; opacity: var(--t, 0); transform: translateY(calc((1 - var(--t, 0)) * 14px)); }
-.kicker { margin: 0; font-size: 11px; letter-spacing: 2.8px; text-transform: uppercase; color: var(--muted); }
+.o2-type .kicker { margin: 0; font-size: 11px; letter-spacing: 2.8px; text-transform: uppercase; color: var(--muted); }
 .o2-block h1, .o2-block h2 { margin: 0; font-family: var(--display); font-weight: 300; line-height: 1.02; letter-spacing: 0.01em; }
 .o2-block h1 { font-size: clamp(44px, 6vw, 92px); }
 .o2-block h2 { font-size: clamp(32px, 3.6vw, 56px); }
-.line { margin: 0; max-width: 32ch; font-size: clamp(14px, 1.1vw, 16.5px); line-height: 1.6; color: var(--muted); }
-.list { margin: 0; font-family: var(--display); font-size: clamp(18px, 1.6vw, 24px); letter-spacing: 0.04em; }
+.o2-type .line { margin: 0; max-width: 32ch; font-size: clamp(14px, 1.1vw, 16.5px); line-height: 1.6; color: var(--muted); }
+.o2-type .list { margin: 0; font-family: var(--display); font-size: clamp(18px, 1.6vw, 24px); letter-spacing: 0.04em; }
 .o2-intro { left: clamp(24px, 7vw, 120px); top: 18vh; }
 .o2-world { left: 0; right: 0; bottom: 9vh; justify-items: center; text-align: center; }
 .o2-region { left: clamp(24px, 7vw, 120px); bottom: 12vh; }   /* over open ocean, never on the ivory land */
 
-/* country labels: a hairline from the inlay up to the name */
+/* country labels: the origin's stone, its name and line, on a soft dark
+   ground (so the type reads over the land), a hairline back to its inlay */
 .o2-labels { position: absolute; inset: 0; }
-.o2-label { position: absolute; left: 0; top: 0; display: grid; gap: 4px; padding-left: 14px; width: 220px; opacity: var(--a, 0); will-change: transform; }
-/* a hairline from the inlay to the name; a soft graphite ground so the type reads over ivory land */
-.o2-label { padding: 8px 12px 9px 14px; background: rgba(14, 12, 15, 0.72); border-radius: 2px; }
-.o2-label::before { content: ""; position: absolute; left: -44px; top: 14px; width: 44px; height: 1px; background: linear-gradient(to right, var(--ruby), rgba(200, 33, 60, 0.4)); transform-origin: left; transform: scaleX(var(--a, 0)); }
-.o2-label b { font-family: var(--display); font-weight: 300; font-size: clamp(18px, 1.6vw, 26px); letter-spacing: 0.06em; text-transform: uppercase; }
+.o2-label { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; width: 290px;
+  padding: 10px 14px 10px 10px; background: rgba(14, 8, 9, 0.74); border-radius: 2px; opacity: var(--a, 0); will-change: transform; }
+.o2-label::before { content: ""; position: absolute; left: -44px; top: 30px; width: 44px; height: 1px; background: linear-gradient(to right, var(--ruby), rgba(200, 33, 60, 0.4)); transform-origin: left; transform: scaleX(var(--a, 0)); }
+.o2-label img { width: 52px; height: 48px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+.o2-label .tx { display: grid; gap: 4px; }
+.o2-label b { font-family: var(--display); font-weight: 300; font-size: clamp(18px, 1.5vw, 24px); letter-spacing: 0.06em; text-transform: uppercase; }
 .o2-label span { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-.o2-label small { font-size: 9.5px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(238, 231, 220, 0.38); }
-
-/* debug */
-.o2-debug { position: fixed; right: 16px; bottom: 16px; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; display: grid; gap: 8px; z-index: 5;
-  background: rgba(16, 14, 17, 0.82); border: 1px solid rgba(238, 231, 220, 0.14); border-radius: 10px; font-size: 11.5px;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.o2-debug .row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.o2-debug .readout { font-variant-numeric: tabular-nums; color: var(--muted); }
-.o2-debug .scrub { width: 100%; accent-color: var(--ruby); }
-.o2-debug .beats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.o2-debug button { appearance: none; font: inherit; color: var(--ink); background: rgba(238, 231, 220, 0.07); border: 1px solid rgba(238, 231, 220, 0.14); border-radius: 6px; padding: 5px 7px; cursor: pointer; }
-.o2-debug button:hover { background: rgba(238, 231, 220, 0.14); }
-.o2-debug button.on { border-color: var(--ruby); color: #fff; }
-.o2-debug .hint { margin: 0; color: rgba(238, 231, 220, 0.45); }
-.o2-debug.hidden { display: none; }
 
 @media (max-width: 760px) {
   .o2-intro { top: 12vh; }
-  .o2-label { width: 160px; }
+  .o2-label { width: 220px; grid-template-columns: 40px 1fr; }
 }
+
+/* inside the journey */
+#journey .o2-type { z-index: 1; }
+#journey .o2-block h1, #journey .o2-block h2 { text-transform: uppercase; letter-spacing: 0.06em; }

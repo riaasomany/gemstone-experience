@@ -117,7 +117,7 @@ export const KEYS = [
     ...S("origin.corundum"), "stone.cy": 1700, "stone.op": 0, "stone.form": 0, "stone.crack": 0, "stone.shatter": 0,
     "stone.glint": 0, "stone.turn": 0, "stone.glow": 0, "stone.tilt": 0, "stone.assemble": 0,
     ...C("refined"), "core.op": 0, "core.flash": 0, "core.ground": 0,
-    "map.op": 0, "map.z": 0, "map.draw": 0, "map.fill": 0, routes: 0, seal: 0, callouts: 0, fall: 0,
+    "map.op": 0, "map.z": 0, "map.draw": 0, "map.fill": 0, routes: 0, seal: 0, callouts: 0, fall: 0, o2: 0,
     "t.hero": 1, "t.foot": 1, "t.ruby": 0, "t.rubySub": 0,
     "t.corundum": 0, "t.forged": 0, "t.heat": 0, "t.formed": 0, "t.character": 0, "t.origins": 0,
     "t.standard": 0, "t.pct": 0, "t.refined": 0, "t.jewellery": 0,
@@ -189,26 +189,26 @@ export const KEYS = [
     dust: 0.45, dustColor: "#ffc2b5",
   }, win: { "t.formed": [0, 0.3], "stone.turn": [0.25, 0.95], "t.character": [0.55, 1], callouts: [0.6, 1] } },
 
-  // F — emergence: the stone settles into the ground, the map of the world
-  // rises out of the depth, then the routes are drawn
-  { id: "origins", label: "Origins", set: "chamber", dur: 1.6, hold: 0.5, v: {
-    red: 0.58,
-    // the ruby stays where it is; the map arrives OVER it (with a soft veil)
-    // …traced on, the land filling in right behind each line as it is drawn
-    "op.chamber": 0.2, grad: 1, "stone.glow": 0.25, "map.op": 1, "map.z": 1, "map.draw": 1, "map.fill": 1,
-    "t.character": 2, callouts: 2, "t.origins": 1,
-  }, win: { "t.character": [0, 0.3], callouts: [0, 0.3], "map.z": [0.2, 0.9], "map.op": [0.2, 0.4], "map.draw": [0.18, 0.9], "map.fill": [0.18, 0.9], "t.origins": [0.55, 1] } },
-
-  { id: "routes", label: "Where ruby is found", set: "chamber", dur: 2.2, hold: 0.9, v: { routes: 5 } },
-
-  // the map retracts; the ruby, still with us, takes the centre
-  { id: "retract", label: "", set: "chamber", dur: 1.4, hold: 0.4, v: {
-    // in ONE scroll: the map leaves, the ruby slides to centre (back into
-    // focus) and the cave comes back up to full light around it — the upper
-    // chamber the next frames are in is this same image, so no second move
-    "map.z": 2, "map.op": 0, "t.origins": 2, ...S("standard"),
-    "op.chamber": 1, grad: 0, red: 0.8, "stone.glow": 0.45, dust: 0.5, dustColor: "#ffd2c2",
-  }, win: { "map.op": [0.2, 0.9], "stone.cx": [0.2, 0.9], "stone.cy": [0.2, 0.9], "stone.h": [0.2, 0.9], "op.chamber": [0.25, 1], grad: [0.25, 1], red: [0.25, 1] } },
+  // F — ORIGINS, "the earth within" (src/origins/OriginsV2.js): one channel,
+  // o2 (0 → 1), drives seven beats. The ruby first takes the centre of the
+  // cave; then the cave opens around it, the camera pulls back over red veins
+  // that become contours, the continents rise as relief, the five origins
+  // are explored (Africa, then Asia), the relief sinks back, and the camera
+  // returns to the same ruby as the cave closes. The journey's cave keeps
+  // rendering underneath (it is the backdrop at both ends).
+  { id: "origins", label: "Origins", set: "chamber", dur: 1.4, hold: 0.3, v: {
+    "t.character": 2, callouts: 2, ...S("standard"), "stone.glow": 0.45, o2: 0,
+  }, win: { "t.character": [0, 0.3], callouts: [0, 0.3], "stone.cx": [0.15, 1], "stone.cy": [0.15, 1], "stone.h": [0.15, 1] } },
+  { id: "o2-open", label: "The earth within", set: "chamber", dur: 2.2, hold: 0.3, v: { o2: 0.25 } },
+  { id: "o2-rise", label: "", set: "chamber", dur: 1.6, hold: 0.3, v: { o2: 0.38 } },
+  // (with the world in view, the cave behind it takes on the next frames' light)
+  { id: "o2-world", label: "Where ruby is found", set: "chamber", dur: 1.4, hold: 0.9, v: {
+    o2: 0.48, "op.chamber": 1, grad: 0, red: 0.8, dust: 0.5, dustColor: "#ffd2c2",
+  } },
+  { id: "o2-africa", label: "Africa", set: "chamber", dur: 1.8, hold: 1.0, v: { o2: 0.64 } },
+  { id: "o2-asia", label: "Asia", set: "chamber", dur: 1.8, hold: 1.0, v: { o2: 0.79 } },
+  { id: "o2-sink", label: "", set: "chamber", dur: 1.4, hold: 0.2, v: { o2: 0.9 } },
+  { id: "o2-return", label: "", set: "chamber", dur: 1.8, hold: 0.4, v: { o2: 1 } },
 
   // H — the hero transformation, in 3D on the corundum model: cleavage planes
   // glow, the stone breaks along them, its fragments part and the polished

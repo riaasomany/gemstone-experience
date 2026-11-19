@@ -1,0 +1,22 @@
+/* Origins V2 test page only (origins-v2.html): page, canvas, debug panel */
+:root { --ink: #eee7dc; --muted: rgba(238, 231, 220, 0.62); --ruby: #c8213c; --ui: "Avenir Next", "Avenir LT Std", "Helvetica Neue", Arial, sans-serif; }
+html { background: #0c0b0d; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; background: #0c0b0d; color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+#o2-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#journey-space { width: 1px; }               /* the timeline's scroll length (JourneyInput) */
+
+/* debug */
+.o2-debug { position: fixed; right: 16px; bottom: 16px; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; display: grid; gap: 8px; z-index: 5;
+  background: rgba(16, 14, 17, 0.82); border: 1px solid rgba(238, 231, 220, 0.14); border-radius: 10px; font-size: 11.5px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.o2-debug .row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.o2-debug .readout { font-variant-numeric: tabular-nums; color: var(--muted); }
+.o2-debug .scrub { width: 100%; accent-color: var(--ruby); }
+.o2-debug .beats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.o2-debug button { appearance: none; font: inherit; color: var(--ink); background: rgba(238, 231, 220, 0.07); border: 1px solid rgba(238, 231, 220, 0.14); border-radius: 6px; padding: 5px 7px; cursor: pointer; }
+.o2-debug button:hover { background: rgba(238, 231, 220, 0.14); }
+.o2-debug button.on { border-color: var(--ruby); color: #fff; }
+.o2-debug .hint { margin: 0; color: rgba(238, 231, 220, 0.45); }
+.o2-debug.hidden { display: none; }
+

@@ -51,10 +51,16 @@ time under 1 ms in testing.
 4. **The rock setting** — procedural faceted rocks; a modelled geological formation matching the journey's Character cave would make beats 1 and 7 continuous with the frame before and after.
 5. **Inlay gem** — a simple 8-sided cut stands in for a designed ruby inlay.
 
-## Next step: into the journey
+## In the journey (done)
 
-Replace the `origins`, `routes` and `retract` keys in `story.js` with the
-same seven keys (channel `o2`), and have the journey render the OriginsV2
-scene while 0 < o2 < 1, handing the corundum mesh over at beat 1 and back
-at beat 7. Automatic mode and gestures then work unchanged, since they only
-move the shared timeline.
+`story.js`: the old flat map (origins / routes / retract) is replaced by
+eight keys — `origins` (the ruby takes the centre of the cave) and seven
+V2 beats on the channel `o2`. `RubyJourney.js` renders the OriginsV2 scene
+instead of the journey's while 0 < o2 < 1, hands the corundum mesh over and
+back, renders the journey's cave into a texture while the cave shows (beats
+1–2 and 7) and passes the journey's framing of the ruby, so the handover is
+invisible. Automatic mode and gestures drive it unchanged.
+
+Palette: `?palette=oxblood` (default, the journey's) or `?palette=graphite`,
+on both `index.html` and `origins-v2.html`. Labels carry the origin stone
+images from `assets/ruby/origin-*.webp`.

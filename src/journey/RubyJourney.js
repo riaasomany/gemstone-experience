@@ -15,6 +15,8 @@ import { JourneyInput } from "./JourneyInput.js";
 import { JourneyAudio } from "./JourneyAudio.js";
 import { HoverPass } from "./HoverPass.js";
 import { BirthstoneFinder } from "./BirthstoneFinder.js";
+import { OriginsV2 } from "../origins/OriginsV2.js";
+import { OriginsOverlay } from "../origins/OriginsOverlay.js";
 
 // render budget: ~2740 × 1780 device px — near full 2× on a 14–15" Retina
 // laptop (≈ 1.8×: sharp), capped below that on bigger screens for heat; the
@@ -31,7 +33,7 @@ export class RubyJourney {
     const root = document.createElement("div"); root.id = "journey";
     document.body.appendChild(root);
     this.text = new JourneyText(root);
-    this.engine.onResize = (L) => this.text.layout(L);
+    this.engine.onResize = (L) => { this.text.layout(L); this._originsResize(L); };
     this.text.layout(this.engine.layout);
     this.input = new JourneyInput(this.timeline, { onLoop: () => { this.lastKey = 0; }, onMode: (m) => this.setMode(m), onIntro: () => this.select("ruby") });
     this.audio = new JourneyAudio();
@@ -149,6 +151,7 @@ export class RubyJourney {
     if (!this.active) return;
     this.active = false;
     const s = this.stage, v = this._saved;
+    this._originsOff();
     s.renderPass.scene = v.scene; s.renderPass.camera = v.camera; s.renderer.toneMapping = v.tone;
     s.bloom.threshold = v.threshold; s.bloom.radius = v.radius; s.grade.uniforms.uVignette.value = v.vignette; s.grade.uniforms.uGrain.value = v.grain;
     this.hover.active = false; this.hover.enabled = false;
@@ -211,6 +214,7 @@ export class RubyJourney {
     const smp = this.timeline.sample(u);
     this.engine.scrollU = u; this.engine.scrollVel = input.lenis.velocity || 0;   // (the world's scroll-driven drift + inertia)
     this.engine.update(dt, smp);
+    this._origins(smp, dt);
     this.text.update(smp.state, smp, dt, this.engine);
     if (this.text.corWordState) this.engine.corundumTitle.update(this.text.corWordState, this.engine.layout);
     if (this.text.sealState) this.engine.seal.update(this.text.sealState, this.engine.layout);
@@ -262,6 +266,71 @@ export class RubyJourney {
     // bloom is several full-screen passes: only run it when there is light to bloom
     // (the flash of the cut, the finished stone, the veil of the descent)
     this.stage.bloom.enabled = bloom > 0.19 || this.stage.bloom.strength > 0.19;
+  }
+
+  // ---------------------------------------------------------------- origins
+  // "The earth within" (src/origins/OriginsV2.js) — its own scene, rendered
+  // instead of the journey's while the o2 channel is between 0 and 1. The
+  // ruby (the journey's corundum model) is handed over and back; the
+  // journey's cave is rendered into a texture each frame it is needed and
+  // shown behind the ruby, framed as the journey frames it, so the handover
+  // is invisible. Loaded once the corundum model is ready. Palette: ?palette=
+  _originsLoad() {
+    if (this._o2Loading || !this.engine.corundum) return;
+    this._o2Loading = true;
+    const palette = new URLSearchParams(location.search).get("palette") || "oxblood";
+    const o2 = new OriginsV2(this.stage.renderer, { palette, linear: true });
+    o2.load({ ruby: this.engine.corundum, env: this.engine.scene.environment }).then(() => {
+      this.o2 = o2;
+      this.o2Overlay = new OriginsOverlay(document.getElementById("journey"), o2.origins);
+      this.o2Overlay.setVisible(false);
+      this._originsResize(this.engine.layout);
+    }).catch((err) => console.warn("[journey] origins V2 unavailable", err));
+  }
+  _originsResize(L) {
+    if (!this.o2) return;
+    if (L.vw && L.vh) this.o2.resize(L.vw, L.vh);
+    const r = this.stage.renderer, size = r.getDrawingBufferSize(new THREE.Vector2());
+    size.set(Math.max(1, size.x), Math.max(1, size.y));       // (a collapsed window still gets a target)
+    if (!this._o2rt) this._o2rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType });
+    else this._o2rt.setSize(size.x, size.y);
+  }
+  _origins(smp, dt) {
+    if (!this.o2) { this._originsLoad(); return; }
+    const p = smp.state.o2 ?? 0, on = p > 0.0005 && p < 0.9995;
+    const s = this.stage, model = this.engine.corundum.mesh, E = this.engine;
+    if (!on) { this._originsOff(); return; }
+    // the journey's framing of the ruby, before it moves
+    E.camera.updateMatrixWorld();
+    const v = this._v || (this._v = new THREE.Vector3());
+    v.copy(model.position).project(E.camera);
+    const D = E.camera.position.z - model.position.z, h = model.scale.y * E.corundum.height;
+    const frame = { nx: v.x, ny: v.y, ratio: D / Math.max(1e-6, h) };
+    // its cave, rendered now exactly as the journey shows it — ruby, its glow
+    // and all (the same ruby is then drawn over it, in place) — only while
+    // the cave shows
+    if (!this._o2rt) this._originsResize(E.layout);
+    const needCave = (p < 0.25 || p > 0.84) && !!this._o2rt;
+    if (needCave) {
+      if (model.parent !== E.scene) E.scene.add(model);
+      const r = s.renderer, prev = r.getRenderTarget();
+      r.setRenderTarget(this._o2rt); r.render(E.scene, E.camera); r.setRenderTarget(prev);
+    }
+    if (this.o2.scene !== model.parent) this.o2.scene.add(model);
+    this.o2.scene.environmentRotation.copy(E.scene.environmentRotation);
+    this.o2.update(p, dt, { frame, backdrop: needCave ? this._o2rt.texture : null });
+    s.renderPass.scene = this.o2.scene; s.renderPass.camera = this.o2.camera;
+    this.o2Overlay.setVisible(true);
+    this.o2Overlay.update(p, this.o2.project(E.layout.vw, E.layout.vh));
+    this._o2on = true;
+  }
+  _originsOff() {
+    if (!this._o2on) return;
+    this._o2on = false;
+    const model = this.engine.corundum?.mesh;
+    if (model && model.parent !== this.engine.scene) this.engine.scene.add(model);
+    this.stage.renderPass.scene = this.engine.scene; this.stage.renderPass.camera = this.engine.camera;
+    this.o2Overlay?.setVisible(false);
   }
 
   /** rehearsal: show timeline position u without scrolling (null to release) */

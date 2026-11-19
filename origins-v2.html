@@ -6,6 +6,7 @@
   <title>Origins V2 · The Earth Within</title>
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/origins-v2.css" />
+  <link rel="stylesheet" href="css/origins-v2-page.css" />
   <script type="importmap">
     {
       "imports": {
@@ -19,30 +20,6 @@
 <body>
   <canvas id="o2-canvas"></canvas>
 
-  <!-- editorial layer -->
-  <div class="o2-type">
-    <div class="o2-block o2-intro">
-      <p class="kicker">Chapter IV · Origins</p>
-      <h1>The earth within</h1>
-      <p class="line">Ruby is found across distinct geological regions of the world.</p>
-    </div>
-    <div class="o2-block o2-world">
-      <p class="kicker">Five origins</p>
-      <p class="list">Mozambique · Tanzania · Madagascar · Myanmar · Vietnam</p>
-    </div>
-    <div class="o2-block o2-region o2-africa">
-      <p class="kicker">Africa</p>
-      <h2>The eastern shore</h2>
-      <p class="line">Mozambique, Tanzania and the island of Madagascar.</p>
-    </div>
-    <div class="o2-block o2-region o2-asia">
-      <p class="kicker">Asia</p>
-      <h2>The northern highlands</h2>
-      <p class="line">Myanmar and Vietnam.</p>
-    </div>
-    <div class="o2-labels"></div>
-  </div>
-
   <!-- debug: scrub the chapter, jump to a beat, play / pause -->
   <aside class="o2-debug" aria-label="Debug controls">
     <div class="row"><b>Origins V2</b><span class="readout">p 0.000 · beat 1</span></div>
@@ -53,6 +30,7 @@
       <button type="button" data-mode="automatic">Automatic</button>
       <button type="button" class="release">Release scrub</button>
     </div>
+    <div class="row"><a href="?palette=oxblood">Oxblood</a><a href="?palette=graphite">Graphite</a></div>
     <p class="hint">Scroll, ↑/↓ to step a beat, or drag to scrub.</p>
   </aside>
 
