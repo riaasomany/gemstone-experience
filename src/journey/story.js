@@ -190,18 +190,16 @@ export const KEYS = [
   }, win: { "t.formed": [0, 0.3], "stone.turn": [0.25, 0.95], "t.character": [0.55, 1], callouts: [0.6, 1] } },
 
   // F — ORIGINS, "the earth within" (src/origins/OriginsV2.js): one channel,
-  // o2 (0 → 1), drives seven beats. The ruby first takes the centre of the
-  // cave; then the cave opens around it, the camera pulls back over red veins
-  // that become contours, the continents rise as relief, the five origins
-  // are explored (Africa, then Asia), the relief sinks back, and the camera
-  // returns to the same ruby as the cave closes. The journey's cave keeps
-  // rendering underneath (it is the backdrop at both ends).
-  { id: "origins", label: "Origins", set: "chamber", dur: 1.4, hold: 0.3, v: {
-    "t.character": 2, callouts: 2, ...S("standard"), "stone.glow": 0.45, o2: 0,
-  }, win: { "t.character": [0, 0.3], callouts: [0, 0.3], "stone.cx": [0.15, 1], "stone.cy": [0.15, 1], "stone.h": [0.15, 1] } },
-  { id: "o2-open", label: "The earth within", set: "chamber", dur: 2.2, hold: 0.3, v: { o2: 0.25 } },
+  // o2 (0 → 1), drives seven beats. As Character's words leave, the screen
+  // fades to black and the map fades up out of it: red veins become contours,
+  // the continents rise as relief, the five origins are explored (Africa,
+  // then Asia), the relief sinks back, and the map fades to black before the
+  // journey returns (the ruby, moved to the centre unseen, in the black).
+  { id: "origins", label: "Origins", set: "chamber", dur: 2.6, hold: 0.3, v: {
+    "t.character": 2, callouts: 2, ...S("standard"), "stone.glow": 0.45, o2: 0.25,
+  }, win: { "t.character": [0, 0.25], callouts: [0, 0.25], "stone.cx": [0.4, 0.6], "stone.cy": [0.4, 0.6], "stone.h": [0.4, 0.6] } },
   { id: "o2-rise", label: "", set: "chamber", dur: 1.6, hold: 0.3, v: { o2: 0.38 } },
-  // (with the world in view, the cave behind it takes on the next frames' light)
+  // (while the map shows, the journey's world underneath takes on the next frames' light)
   { id: "o2-world", label: "Where ruby is found", set: "chamber", dur: 1.4, hold: 0.9, v: {
     o2: 0.48, "op.chamber": 1, grad: 0, red: 0.8, dust: 0.5, dustColor: "#ffd2c2",
   } },

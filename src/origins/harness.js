@@ -19,21 +19,20 @@ import { OriginsOverlay } from "./OriginsOverlay.js";
 
 // one key per beat; o2 eases (sine) between them, rests on each
 const KEYS = [
-  { id: "b1", label: "Rough ruby, in the rock", hold: 0.8, v: { o2: 0 } },
-  { id: "b2", label: "Veins become contours", dur: 2.2, hold: 0.3, v: { o2: 0.25 } },
+  { id: "b1", label: "From black", hold: 0.8, v: { o2: 0 } },
+  { id: "b2", label: "Veins become contours", dur: 2.6, hold: 0.3, v: { o2: 0.25 } },
   { id: "b3", label: "Continents rise", dur: 1.6, hold: 0.3, v: { o2: 0.38 } },
   { id: "b4", label: "The world, five origins", dur: 1.4, hold: 0.9, v: { o2: 0.48 } },
   { id: "b5a", label: "Africa", dur: 1.8, hold: 1.0, v: { o2: 0.64 } },
   { id: "b5b", label: "Asia", dur: 1.8, hold: 1.0, v: { o2: 0.79 } },
   { id: "b6", label: "Relief returns to contour", dur: 1.4, hold: 0.3, v: { o2: 0.9 } },
-  { id: "b7", label: "Back to the rough ruby", dur: 1.8, hold: 1.2, v: { o2: 1 } },
+  { id: "b7", label: "To black", dur: 1.8, hold: 1.2, v: { o2: 1 } },
 ];
 
 const canvas = document.getElementById("o2-canvas");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;               // (as the journey: graphite stays graphite, the ground and sky match)
-renderer.transmissionResolutionScale = 0.5;               // (the ruby's refraction pass: half resolution)
 const DPR = () => Math.min(devicePixelRatio, 1.75);         // heat budget
 
 const palette = new URLSearchParams(location.search).get("palette") || "graphite";
@@ -90,7 +89,7 @@ function frame(time) {
   input.raf(time); input.update();
   const dt = Math.min(0.05, clock.getDelta());
   const p = scrubP ?? timeline.sample(input.u).state.o2;
-  // at rest, 30 fps is plenty (the ruby turns, the inlays breathe)
+  // at rest, 30 fps is plenty (the inlays breathe)
   if (Math.abs(p - lastP) < 1e-5 && time - lastRender < 32) return;
   if (!innerWidth || !innerHeight) return;                   // never draw into an empty canvas
   if (renderer.domElement.width < 2) resize();

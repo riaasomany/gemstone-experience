@@ -6,6 +6,7 @@
 // =========================================================================
 
 import { COPY } from "../journey/story.js";
+import { blackout } from "./OriginsV2.js";
 
 const A = "assets/ruby/";
 const ease = (x) => 1 - Math.pow(1 - x, 3);
@@ -17,6 +18,7 @@ export class OriginsOverlay {
   constructor(container, origins) {
     const root = this.root = container.appendChild(el("div", "o2-type"));
     const O = COPY.origins;
+    this.veil = root.appendChild(el("div", "o2-veil"));       // the black between the journey and the map
     this.intro = root.appendChild(el("div", "o2-block o2-intro",
       `<p class="kicker">The earth within</p><h1>${O.title.charAt(0) + O.title.slice(1).toLowerCase()}</h1><p class="line">${O.line}</p>`));
     this.world = root.appendChild(el("div", "o2-block o2-world",
@@ -40,7 +42,8 @@ export class OriginsOverlay {
 
   /** p: chapter progress; projected: OriginsV2.project(w, h) */
   update(p, projected) {
-    setVar(this.intro, "--t", ease(seg(p, 0.0, 0.03)) * (1 - seg(p, 0.08, 0.16)));
+    setVar(this.veil, "--b", blackout(p));
+    setVar(this.intro, "--t", ease(seg(p, 0.1, 0.17)) * (1 - seg(p, 0.27, 0.33)));
     setVar(this.world, "--t", ease(seg(p, 0.42, 0.47)) * (1 - seg(p, 0.5, 0.54)));
     setVar(this.africa, "--t", ease(seg(p, 0.53, 0.58)) * (1 - seg(p, 0.65, 0.68)));
     setVar(this.asia, "--t", ease(seg(p, 0.69, 0.74)) * (1 - seg(p, 0.8, 0.83)));

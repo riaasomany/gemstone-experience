@@ -7,6 +7,7 @@
   --ui: "Avenir Next", "Avenir LT Std", "Helvetica Neue", Arial, sans-serif;
 }
 
+.o2-veil { position: absolute; inset: 0; background: #000; opacity: var(--b, 0); }
 .o2-type { position: fixed; inset: 0; pointer-events: none; color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
 .o2-block { position: absolute; display: grid; gap: 10px; opacity: var(--t, 0); transform: translateY(calc((1 - var(--t, 0)) * 14px)); }
 .o2-type .kicker { margin: 0; font-size: 11px; letter-spacing: 2.8px; text-transform: uppercase; color: var(--muted); }
@@ -38,3 +39,4 @@
 /* inside the journey */
 #journey .o2-type { z-index: 1; }
 #journey .o2-block h1, #journey .o2-block h2 { text-transform: uppercase; letter-spacing: 0.06em; }
+#journey .jr-modes { z-index: 2; }   /* (the mode tabs stay above the black veil) */
