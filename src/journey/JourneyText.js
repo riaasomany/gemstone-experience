@@ -48,7 +48,8 @@ export class JourneyText {
 
     // RUBY (Figma "Ruby selected"): the header rises in with the new world,
     // its line is typed out once we are underground
-    this.ruby = F.appendChild(el("div", "jr-ruby", `<div class="jr-ruby-word">${C.ruby}</div>`));
+    this.ruby = F.appendChild(el("div", "jr-ruby", `<div class="jr-ruby-word">${chars(C.ruby)}</div>`));
+    this.rubyWordChars = [...this.ruby.querySelectorAll(".jr-ruby-word .ch")];
     const line = this.ruby.appendChild(el("div", "jr-ruby-sub"));
     line.innerHTML = `<i>${chars(C.rubySub[0])}</i>${chars(C.rubySub[1])}<span class="jr-caret"></span>`;
     this.rubyChars = [...line.querySelectorAll(".ch")];
@@ -194,6 +195,23 @@ export class JourneyText {
     return o;
   }
 
+  // letters out of blur, each at its own moment (a fixed shuffle): p 0 → 1.
+  // size: how far a letter grows / blurs from (in em-ish px at the frame's scale)
+  scatter(cs, p, size, seed) {
+    const n = cs.length;
+    const order = cs._order || (cs._order = (() => {
+      let s = seed * 9301 + 49297; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      return cs.map(() => r());
+    })());
+    cs.forEach((c, i) => {
+      const k = ease(seg(p * 1.7 - order[i] * 0.7, 0, 1));
+      set(c, "opacity", k.toFixed(3));
+      const b = (1 - k) * 9 * size;
+      set(c, "filter", b > 0.15 ? `blur(${b.toFixed(1)}px)` : "none");
+      set(c, "transform", k >= 0.999 ? "none" : `scale(${(1 + (1 - k) * 0.35).toFixed(3)})`);
+    });
+  }
+
   update(S, smp, dt, api) {
     const dir = smp.move === "up" ? -1 : 1;     // camera rising → words arrive from above
     const X = "translateX(-50%)";
@@ -201,22 +219,15 @@ export class JourneyText {
     // ---- hero
     this.vis(this.hero, S["t.hero"], dir, { keepX: X, dist: 40 });
 
-    // RUBY: the header rises in; then its line is typed, one letter per step
-    // of scroll (a caret leads while it types), and un-typed scrolling back
-    this.vis(this.ruby, S["t.ruby"], dir, { keepX: X, dist: 46, blur: 8 });
-    const tv = S["t.rubySub"];
-    const n = this.rubyChars.length, typed = tv <= 1 ? tv * n : n;
-    this.rubyChars.forEach((c, i) => set(c, "opacity", clamp01(typed - i).toFixed(2)));
+    // RUBY, then its line: each letter arrives on its own, in a scattered
+    // order, out of a soft blur (scroll-led, so scrolling back un-writes it);
+    // leaving is one breath for the whole block
+    const tr = S["t.ruby"], tv = S["t.rubySub"];
+    this.vis(this.ruby, tr <= 1 ? (tr > 0 ? 1 : 0) : tr, dir, { keepX: X, dist: 0, blur: 8 });
+    this.scatter(this.rubyWordChars, tr <= 1 ? tr : 1, 2.2, 1);
+    this.scatter(this.rubyChars, tv <= 1 ? tv : 1, 1.0, 7);
     set(this.rubySub, "opacity", (tv <= 1 ? 1 : 1 - easeIO(tv - 1)).toFixed(3));
-    const typing = tv > 0.001 && tv < 0.999;
-    set(this.caret, "opacity", typing ? (Math.sin(performance.now() / 160) > -0.2 ? "0.9" : "0") : "0");
-    if (typing) {
-      // the caret sits just after the last letter typed (offsets are in
-      // design px — the frame's scale doesn't touch them — so measure once)
-      const ends = this._ends || (this._ends = this.rubyChars.map((c) => c.offsetLeft + c.offsetWidth));
-      const i = Math.floor(typed);
-      set(this.caret, "left", (i > 0 ? ends[Math.min(n, i) - 1] : this.rubyChars[0].offsetLeft).toFixed(1) + "px");
-    }
+    set(this.caret, "opacity", "0");
 
     // the footer also eases in time, so the loop back to the start never snaps
     const k = 1 - Math.exp(-dt * 5);

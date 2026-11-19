@@ -41,6 +41,7 @@ html.journeying #journey { display: block; }
 .jr-ruby-sub { position: relative; font-family: var(--jr-ui); font-size: 20px; letter-spacing: 1.2px; line-height: 1.5; white-space: nowrap; }
 .jr-ruby-sub i { font-style: italic; }
 .jr-ruby-sub .ch { display: inline-block; opacity: 0; }
+.jr-ruby-word .ch { display: inline-block; opacity: 0; }
 .jr-caret { position: absolute; top: 15%; width: 1.5px; height: 70%; background: rgba(255,255,255,0.9); opacity: 0; margin-left: 2px; }
 
 .jr-foot { left: 720px; top: 955px; font-family: var(--jr-ui); font-size: 14px; letter-spacing: 2.24px; text-transform: uppercase; line-height: 1.5; white-space: nowrap; }

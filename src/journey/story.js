@@ -141,7 +141,7 @@ export const KEYS = [
   { id: "descent", label: "Ruby", set: "entry", move: "down", travel: 2.6, lead: 0.22, pass: true, seam: "#ffe2c4", dur: 3.8, hold: 0.15, pulse: { veil: [0.6, 0.24] }, v: {
     red: 0.05,
     "cam.y": -1, "cam.zoom": 1, "op.hero": 0.5, "gems.sel": 1, "gems.dim": 1, "gems.glow": 1, tint: "#ffffff",
-    "t.hero": 2, "t.foot": 2, "t.ruby": 1, dust: 0.45, dustColor: "#ffcf9e", fall: 1,
+    "t.hero": 2, "t.foot": 2, "t.ruby": 1, dust: 0.6, dustColor: "#ff8a5c", fall: 1,
   }, win: { "gems.sel": [0, 0.18], "gems.dim": [0, 0.25], "gems.glow": [0, 0.18], "op.hero": [0, 0.3], "t.hero": [0, 0.16], "t.foot": [0, 0.15], "cam.y": [0.2, 1], "t.ruby": [0.72, 1] } },
 
   // …and only once we have arrived underground does its line type itself

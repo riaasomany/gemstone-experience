@@ -46,19 +46,50 @@ export class FallFX {
     // ---- the veil: a soft gradient the hero world dissolves into
     this.veilU = { uOpacity: { value: 0 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() },
       uRadial: { value: 0 }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uAsp: { value: 1 },
-      uHalo: { value: 0 }, uHaloR: { value: 0.2 }, uHaloC: { value: new THREE.Color("#c2142e").convertSRGBToLinear() } };
+      uHalo: { value: 0 }, uHaloR: { value: 0.2 }, uHaloC: { value: new THREE.Color("#c2142e").convertSRGBToLinear() },
+      uSmoke: { value: 0 }, uTime: { value: 0 } };
     this.veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: this.veilU, transparent: false, depthTest: false, depthWrite: false,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       // linear (top → bottom) or radial (uTop at uC, falling off to uBot)
       // (+ a soft halo of the ruby's own light around it: a smooth falloff
-      // over the whole screen, never a visible edge)
-      fragmentShader: `uniform float uOpacity, uRadial, uAsp, uHalo, uHaloR; uniform vec3 uTop, uBot, uHaloC; uniform vec2 uC; varying vec2 vUv;
+      // over the whole screen, never a visible edge; + uSmoke: slow red smoke
+      // drifting in from the edges and a few soft out-of-focus embers)
+      fragmentShader: /* glsl */`
+        uniform float uOpacity, uRadial, uAsp, uHalo, uHaloR, uSmoke, uTime; uniform vec3 uTop, uBot, uHaloC; uniform vec2 uC; varying vec2 vUv;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
+        float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * noise(p); p = p * 2.03 + 17.3; a *= 0.5; } return v; }
         void main(){
           vec3 lin = mix(uBot, uTop, smoothstep(0.0, 1.0, vUv.y));
+          vec2 sp = vUv * vec2(uAsp, 1.0);
           float r = length((vUv - uC) * vec2(uAsp, 1.0));
           vec3 rad = mix(uTop, uBot, smoothstep(0.0, 0.95, r));
+          if (uSmoke > 0.001) {
+            // smoke: warped fbm, thick towards the edges and corners, thin at the centre
+            float t = uTime * 0.025;
+            vec2 q = vec2(fbm(sp * 1.6 + vec2(t, -t * 0.6)), fbm(sp * 1.6 + vec2(5.2 - t * 0.7, 1.3 + t)));
+            float sm = fbm(sp * 2.2 + q * 2.4 + vec2(-t * 0.5, t * 0.3));
+            float edge = smoothstep(0.18, 0.75, length((vUv - 0.5) * vec2(uAsp, 1.0)));
+            float dens = smoothstep(0.5, 0.92, sm) * (0.12 + 0.88 * edge);
+            float wisp = smoothstep(0.55, 0.78, fbm(sp * 7.0 + q * 3.0 - t)) * dens;      // fine filaments
+            float grain = 0.7 + 0.6 * noise(sp * 120.0 + q * 20.0);                          // its grain
+            vec3 smoke = (vec3(0.17, 0.01, 0.007) * dens + vec3(0.5, 0.05, 0.025) * wisp * 0.45) * grain;
+            // soft out-of-focus embers, drifting up slowly
+            vec3 bok = vec3(0.0);
+            for (int i = 0; i < 7; i++) {
+              float fi = float(i);
+              vec2 c = vec2(hash(vec2(fi, 1.3)) * uAsp, fract(hash(vec2(fi, 7.1)) + uTime * (0.006 + 0.006 * hash(vec2(fi, 3.3)))));
+              float rr = 0.018 + 0.03 * hash(vec2(fi, 9.7));
+              float d = length(sp - c) / rr;
+              float disc = smoothstep(1.0, 0.75, d) * (0.55 + 0.45 * smoothstep(0.4, 0.95, d));   // brighter rim, as a lens renders it
+              float tw = 0.6 + 0.4 * sin(uTime * (0.4 + hash(vec2(fi, 2.2))) + fi * 3.0);
+              bok += vec3(0.5, 0.15, 0.03) * disc * tw * (0.2 + 0.5 * hash(vec2(fi, 5.5)));
+            }
+            rad += (smoke + bok * 0.16) * uSmoke;
+          }
           float hr = r / uHaloR;
           rad += uHaloC * uHalo * (exp(-hr * hr * 1.6) * 0.7 + exp(-hr * 1.4) * 0.3);
           gl_FragColor = vec4(mix(lin, rad, uRadial) * uOpacity, uOpacity); }`,
@@ -172,7 +203,7 @@ export class FallFX {
   /**
    * The quiet descent (in use; story.js `fall`, 0 → 2). No streaks, no drop:
    *   0.00–0.25  on its pedestal, being chosen (its pose is tracked)
-   *   0.16–0.50  the world fades into a maroon-black glow (opaque); the ruby
+   *   0.16–0.50  the world fades into black with slow red smoke and embers; the ruby
    *              glides to the centre, sharp, with a soft halo and its slow
    *              light sweep, and the RUBY title and its line arrive above it
    *   1.00–1.28  it glides to the corundum's heart; a single light passes
@@ -223,10 +254,11 @@ export class FallFX {
     if (this.veil.visible) {
       const vu = this.veilU, cx = on ? x : D.x, cy = on ? y : D.y;
       vu.uRadial.value = 1;
-      vu.uTop.value.set("#3e0b13").convertSRGBToLinear();
-      vu.uBot.value.set("#050102").convertSRGBToLinear();
+      vu.uTop.value.set("#1c0407").convertSRGBToLinear();
+      vu.uBot.value.set("#030101").convertSRGBToLinear();
+      vu.uSmoke.value = 1; vu.uTime.value = t;
       vu.uOpacity.value = veil;
-      vu.uHalo.value = glow * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
+      vu.uHalo.value = glow * 0.75 * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
       vu.uAsp.value = L.vw / L.vh;
       vu.uC.value.set(cx / (L.vw * 1.1) + 0.5, cy / (L.vh * 1.1) + 0.5);
       this.veil.scale.set(L.vw * 1.1, L.vh * 1.1, 1); this.veil.position.set(0, 0, 0.8);
@@ -274,7 +306,7 @@ export class FallFX {
       vu.uTop.value.copy(cA[0]).lerp(cB[0], mix).convertSRGBToLinear();
       vu.uBot.value.copy(cA[1]).lerp(cB[1], mix).convertSRGBToLinear();
       vu.uOpacity.value = veil;
-      vu.uHalo.value = glow * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
+      vu.uHalo.value = glow * 0.75 * (on ? 1 : 1 - seg(f, 1.3, 1.5)); vu.uHaloR.value = Math.max(0.05, (on ? h : D.h) / (L.vh * 1.1) * 0.9);
       this.veil.scale.set(L.vw * 1.1, L.vh * 1.1, 1); this.veil.position.set(0, 0, 0.8);
     }
     this.flare.visible = glint > 0.003;
